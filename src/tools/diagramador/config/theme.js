@@ -1,0 +1,31 @@
+export const theme = Object.freeze({
+  color: Object.freeze({
+    canvas: '#f4f7fb',
+    canvasAlt: '#ffffff',
+    surface: '#ffffff',
+    node: '#ffffff',
+    nodeBorder: '#cbd5e1',
+    nodeBorderHover: '#2563eb',
+    edge: '#64748b',
+    gridDot: '#64748b20',
+    text: '#1e293b',
+    textMuted: '#64748b',
+    panel: '#f8fafc',
+    panelBorder: '#e2e8f0',
+    focus: '#2563eb',
+    danger: '#dc2626',
+  }),
+  accent: Object.freeze({
+    trigger: '#d97706',
+    logic: '#0f766e',
+    integration: '#2563eb',
+    alert: '#dc2626',
+  }),
+  font: Object.freeze({
+    family: "'Roboto', Arial, sans-serif",
+    sizeLabel: '13px',
+    sizeSubtitle: '11px',
+    sizeUi: '14px',
+  }),
+  radius: Object.freeze({ node: '12px', ui: '8px' }),
+})

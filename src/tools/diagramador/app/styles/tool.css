@@ -1,0 +1,51 @@
+/* A01 → VD/A04: estilos base de la herramienta. Antes eran globales (html, body) porque el diagramador
+   era una app aparte; ahora viven dentro de .df-tool para no tocar al Diseñador de vistas.
+   Los colores vienen de --df-* (src/tools/diagramador/config/theme.js, aplicados en App.jsx). */
+
+.df-tool {
+  box-sizing: border-box;
+  height: 100%;
+  width: 100%;
+  min-height: 0;
+  background: var(--df-color-canvas, #1b1b1f);
+  color: var(--df-color-text, #f2f2f5);
+  font-family: var(--df-font-family, Roboto, Arial, sans-serif);
+  font-size: var(--df-font-size-ui, 14px);
+  line-height: 1.4;
+  overflow: hidden; /* la herramienta nunca hace scroll; el lienzo maneja su propio desplazamiento */
+  overscroll-behavior: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+.df-tool *,
+.df-tool *::before,
+.df-tool *::after { box-sizing: border-box; }
+
+.df-tool *,
+.df-tool *::before,
+.df-tool *::after {
+  box-sizing: border-box;
+}
+
+.df-tool button,
+.df-tool input,
+.df-tool select,
+.df-tool textarea {
+  font: inherit;
+  color: inherit;
+}
+
+.df-tool :focus-visible {
+  outline: 2px solid var(--df-color-focus, #4a8cff);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .df-tool *,
+  .df-tool *::before,
+  .df-tool *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+

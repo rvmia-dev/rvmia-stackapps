@@ -1,0 +1,5 @@
+.card { display: flex; flex-direction: column; align-items: flex-start; min-height: 250px; padding: clamp(20px, 3vw, 30px); border: 1px solid #dce4ef; border-top: 4px solid var(--app-accent); border-radius: 16px; background: #fff; box-shadow: 0 10px 28px #172b4d0b; }
+.icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: color-mix(in srgb, var(--app-accent) 12%, white); color: var(--app-accent); font-size: 24px; }
+.name { margin: 18px 0 4px; color: #63748c; font: 600 12px ui-monospace, monospace; }
+.card h2 { margin: 0; color: #172b4d; font-size: clamp(18px, 2vw, 22px); }
+.description { flex: 1; margin: 10px 0 20px; color: #61718a; line-height: 1.55; }
