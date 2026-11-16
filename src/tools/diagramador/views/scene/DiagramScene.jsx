@@ -12,7 +12,7 @@ import './scene.css'
 const EMPTY = Object.freeze({ nodes: [], edges: [] })
 const NO_ITEMS = Object.freeze([])
 
-export default function DiagramScene({ diagram, selection = EMPTY, readOnly = false, onTextChange, onTextFocus }) {
+export default function DiagramScene({ diagram, selection = EMPTY, readOnly = false, onTextChange, onTextFocus, onEdgeDoubleClick }) {
   const nodes = Array.isArray(diagram?.nodes) ? diagram.nodes : NO_ITEMS
   const edges = Array.isArray(diagram?.edges) ? diagram.edges : NO_ITEMS
   const drawings = Array.isArray(diagram?.drawings) ? diagram.drawings : NO_ITEMS
@@ -74,6 +74,7 @@ export default function DiagramScene({ diagram, selection = EMPTY, readOnly = fa
               readOnly={readOnly}
               onTextChange={onTextChange}
               onTextFocus={onTextFocus}
+              onEdgeDoubleClick={onEdgeDoubleClick}
             />
           )
         })}
@@ -103,7 +104,7 @@ export default function DiagramScene({ diagram, selection = EMPTY, readOnly = fa
           const sourcePort = getPort(sourceNode, edge.sourcePort)
           const targetPort = getPort(targetNode, edge.targetPort)
           if (!sourcePort || !targetPort) return null
-          return <EdgeHandles key={edge.id} edge={edge} from={portPosition(sourceNode, sourcePort)} to={portPosition(targetNode, targetPort)} />
+          return <EdgeHandles key={edge.id} edge={edge} from={portPosition(sourceNode, sourcePort)} to={portPosition(targetNode, targetPort)} onDoubleClick={onEdgeDoubleClick} />
         })}
       </g>}
     </g>

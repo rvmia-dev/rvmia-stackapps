@@ -9,7 +9,6 @@
 //            ──► Acción sin campos   → botón de comando en la barra de acciones ("Guardar", "Aprobar")
 //            ──► Decisión            → selector del resultado + pestañas con el contenido de cada rama
 //            ──► Alerta              → aviso (Alert) en el punto del flujo donde ocurre
-//            ──► Orquestador         → panel de proceso automático con sus herramientas (sub-nodos)
 //            ──► Disparador          → comando (evento iniciado desde la pantalla)
 //            ──► Pantalla            → botón de navegación ("Guardar → Detalle de la orden")
 //   Disparador ──► Pantalla          → "Se abre con: …" (evento que abre la pantalla)
@@ -25,12 +24,13 @@
 // Importación explícita: el diagrama se transforma a frames; no hay sincronización entre apps.
 import { createNode, createRoot } from "./tree.js";
 import { createFrame } from "./project.js";
+import { migrateDiagramNodeTypes } from "./diagramCompatibility.js";
 
 export const FLOW_FRAME_PREFIX = "flow_";
 
 export const T = {
   screen: "n8n.screen", trigger: "n8n.trigger", action: "n8n.action", decision: "n8n.decision",
-  alert: "n8n.alert", agent: "n8n.agent", tool: "n8n.tool",
+  alert: "n8n.alert", agent: "ai.agent", tool: "ai.tool",
 };
 
 const txt = (v) => String(v ?? "").trim();
@@ -114,8 +114,9 @@ function fieldsGrid(fields) {
 // ───────────────────────── grafo
 
 function graphOf(diagram) {
-  const nodes = Array.isArray(diagram?.nodes) ? diagram.nodes : [];
-  const edges = Array.isArray(diagram?.edges) ? diagram.edges : [];
+  const compatibleDiagram = migrateDiagramNodeTypes(diagram);
+  const nodes = Array.isArray(compatibleDiagram?.nodes) ? compatibleDiagram.nodes : [];
+  const edges = Array.isArray(compatibleDiagram?.edges) ? compatibleDiagram.edges : [];
   const byId = new Map(nodes.map((n) => [n.id, n]));
   const main = edges.filter((e) => !e.data?.dashed && byId.has(e.source) && byId.has(e.target));
   const aux = edges.filter((e) => e.data?.dashed && byId.has(e.source) && byId.has(e.target));
@@ -212,8 +213,10 @@ function step(g, edge, acc, path, used) {
       break;
     }
     case T.agent: {
-      const tools = g.aux.filter((e) => e.source === t.id).map((e) => g.byId.get(e.target)).filter(Boolean)
-        .map((n) => ({ label: label(n), detail: txt(n.data?.subtitle) || "conectado" }));
+      const tools = g.aux.filter((auxEdge) => auxEdge.source === t.id)
+        .map((auxEdge) => g.byId.get(auxEdge.target))
+        .filter(Boolean)
+        .map((node) => ({ label: label(node), detail: txt(node.data?.subtitle) || "conectado" }));
       const sub = newAcc();
       walk(g, t.id, sub, next, used);
       acc.body.push({ k: "process", id: t.id, title: label(t), subtitle: txt(t.data?.subtitle), fields, notes, tools, submit: { text: "Ejecutar", navs: sub.navs } });
@@ -222,7 +225,7 @@ function step(g, edge, acc, path, used) {
       break;
     }
     default:
-      break; // sub-nodos (n8n.tool) y tipos desconocidos no construyen interfaz
+      break; // Los nodos de herramienta son auxiliares; los tipos desconocidos se ignoran.
   }
 }
 
@@ -348,7 +351,7 @@ function renderBody(blocks) {
     }
     if (b.k === "process") {
       return [bindTo(el("Card", { title: b.title, size: "default", bordered: true }, [
-        ...(b.tools.length ? [el("Descriptions", { title: "Herramientas", items: b.tools.map((t) => `${t.label}:${t.detail}`).join(";"), column: 3, bordered: true })] : []),
+        ...(b.tools.length ? [el("Descriptions", { title: "Herramientas", items: b.tools.map((tool) => `${tool.label}:${tool.detail}`).join(";"), column: 3, bordered: true })] : []),
         el("Form", { layout: "vertical" }, [
           ...fieldsGrid(b.fields),
           el("TextArea", { label: "Instrucción", name: "instruccion", required: false, placeholder: b.notes.join(" "), rows: 2 }),
@@ -537,3 +540,4 @@ export function flowStats(project) {
     orphans: auto.filter((f) => f.auto.orphan).length,
   };
 }
+

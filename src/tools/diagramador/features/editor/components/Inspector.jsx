@@ -125,14 +125,14 @@ function EdgeInspector({ edge, dispatch }) {
   return (
     <>
       <p className={styles.inspectorType}>Conexión</p>
-      <p className={styles.inspectorType}>Arrastra los puntos azules para moldear la curva. Arrastra los extremos verdes y ámbar hasta otro puerto compatible.</p>
+      <p className={styles.inspectorType}>Con la conexión seleccionada, arrastra directamente cualquier tramo de la línea para desplazarlo; también puedes usar los controles azules. Se conservan los extremos y se ajustan los codos. Mueve los puntos turquesa para afinar la ruta; usa × para quitarlos.</p>
       <TextField label="Etiqueta" value={edge.data?.label} maxLength={24}
         onFocus={() => dispatch(actions.checkpoint())}
         onChange={(label) => dispatch(actions.updateEdgeData(edge.id, { label }, true))} />
       <SelectField label="Ruta de conexión" value={edge.data?.route || 'bezier'} options={[
         { value: 'bezier', label: 'Curva Bézier' }, { value: 'straight', label: 'Recta' },
         { value: 'orthogonal', label: 'Ortogonal · codo horizontal' }, { value: 'step', label: 'Escalonada · codo vertical' },
-      ]} onChange={(route) => dispatch(actions.updateEdgeData(edge.id, { route, ...(route !== 'bezier' ? { curveOffsets: [] } : {}) }))} />
+      ]} onChange={(route) => dispatch(actions.updateEdgeData(edge.id, { route, curveOffsets: [], waypoints: [], routeVertices: [] }))} />
       <SelectField label="Tipo de línea" value={estilo} options={[
         { value: 'solid', label: 'Continua' }, { value: 'dashed', label: 'Trazos' },
         { value: 'dotted', label: 'Punteada' }, { value: 'dashdot', label: 'Trazo y punto' },

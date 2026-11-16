@@ -5,6 +5,7 @@ export const CATEGORIES = Object.freeze({
   trigger: { label: 'Disparador', color: theme.accent.trigger },
   logic: { label: 'Lógica', color: theme.accent.logic },
   integration: { label: 'Integración', color: theme.accent.integration },
+  ai: { label: 'Arquitectura IA', color: theme.accent.ai },
   alert: { label: 'Alerta', color: theme.accent.alert },
   neutral: { label: 'Neutro', color: theme.color.text },
   cloud: { label: 'Nube / infraestructura', color: '#37b7e8' },
@@ -13,9 +14,15 @@ export const CATEGORIES = Object.freeze({
   forms: { label: 'Formularios y datos', color: '#38bdf8' },
   hvac: { label: 'HVAC', color: '#4dd0e1' },
   industrial: { label: 'Industrial / eléctrico', color: '#fbbf24' },
+  science: { label: 'Ciencia planetaria', color: '#8ab4f8' },
 })
 
 export const CATEGORY_OPTIONS = Object.entries(CATEGORIES).map(([value, { label }]) => ({ value, label }))
 
-export const categoryColor = (key) => CATEGORIES[key]?.color || CATEGORIES.neutral.color
+export const categoryColor = (key) => {
+  if (key === 'integration') return `var(--df-accent-integration, ${theme.accent.integration})`
+  if (key === 'neutral' || !CATEGORIES[key]) return `var(--df-accent-neutral, ${theme.color.text})`
+  return CATEGORIES[key].color
+}
+
 

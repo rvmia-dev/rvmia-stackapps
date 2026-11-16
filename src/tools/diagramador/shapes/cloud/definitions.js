@@ -41,6 +41,12 @@ export const DIGITALOCEAN_SHAPES = [
 
 export const CONTAINER_PALETTE = { id: "containers", name: "Contenedores · Kubernetes" };
 export const CONTAINER_SHAPES = [
+  defineShape("container.dockerfile", "Dockerfile", { variant: "note", icon: "file", category: "cloud", subtitle: "Instrucciones de build reproducible" }),
+  defineShape("container.docker-image", "Imagen Docker", { variant: "package", icon: "container", category: "cloud", subtitle: "Imagen · tag · digest" }),
+  defineShape("container.docker-compose", "Docker Compose", { variant: "wide", icon: "boxes", category: "cloud", subtitle: "Servicios locales coordinados" }),
+  defineShape("container.docker-registry", "Registry de contenedores", { variant: "cylinder", icon: "package", category: "cloud", subtitle: "Publicación y descarga de imágenes" }),
+  defineShape("container.docker-volume", "Volumen Docker", { variant: "cylinder", icon: "hard-drive", category: "cloud", subtitle: "Persistencia de contenedores" }),
+  defineShape("container.docker-network", "Red Docker", { variant: "parallelogram", icon: "network", category: "cloud", subtitle: "Comunicación entre servicios" }),
   defineShape("container.cluster", "Cluster", { variant: "package", icon: "boxes", category: "cloud", subtitle: "Cluster / namespace" }),
   defineShape("container.kubernetes", "Kubernetes", { variant: "package", icon: "layers", category: "cloud", subtitle: "Control plane" }),
   defineShape("container.pod", "Pod", { variant: "wide", icon: "boxes", category: "cloud", subtitle: "Workload" }),

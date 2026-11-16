@@ -6,9 +6,8 @@ import { findNearestPort, getPort, isValidConnection, normalizeConnection, portP
 const setup = () => {
   const a = createNode('n8n.action', { x: 0, y: 0 })
   const b = createNode('n8n.action', { x: 200, y: 0 })
-  const agent = createNode('n8n.agent', { x: 0, y: 200 })
-  const tool = createNode('n8n.tool', { x: 0, y: 400 })
-  return { a, b, agent, tool, diagram: createDiagram({ nodes: [a, b, agent, tool] }) }
+  const decision = createNode('n8n.decision', { x: 0, y: 200 })
+  return { a, b, decision, diagram: createDiagram({ nodes: [a, b, decision] }) }
 }
 
 describe('puertos y conexiones', () => {
@@ -24,15 +23,13 @@ describe('puertos y conexiones', () => {
     expect(conn).toMatchObject({ source: a.id, sourcePort: 'out', target: b.id, targetPort: 'in' })
   })
 
-  it('rechaza bucles, roles distintos y duplicados', () => {
-    const { a, b, agent, tool, diagram } = setup()
+  it('rechaza bucles, puertos con sentido incorrecto y duplicados', () => {
+    const { a, b, decision, diagram } = setup()
     expect(isValidConnection(diagram, { source: a.id, sourcePort: 'out', target: a.id, targetPort: 'in' })).toBe(false)
-    expect(isValidConnection(diagram, { source: a.id, sourcePort: 'out', target: tool.id, targetPort: 'aux' })).toBe(false)
-    expect(isValidConnection(diagram, { source: agent.id, sourcePort: 'tools', target: tool.id, targetPort: 'aux' })).toBe(true)
-    const conn = { source: a.id, sourcePort: 'out', target: b.id, targetPort: 'in' }
+    expect(isValidConnection(diagram, { source: a.id, sourcePort: 'out', target: decision.id, targetPort: 'true' })).toBe(false)
+    const conn = { source: decision.id, sourcePort: 'true', target: b.id, targetPort: 'in' }
     expect(isValidConnection(diagram, conn)).toBe(true)
-    const withEdge = { ...diagram, edges: [createEdge(conn)] }
-    expect(isValidConnection(withEdge, conn)).toBe(false)
+    expect(isValidConnection({ ...diagram, edges: [createEdge(conn)] }, conn)).toBe(false)
   })
 
   it('encuentra el puerto más cercano dentro del radio', () => {
@@ -43,15 +40,12 @@ describe('puertos y conexiones', () => {
     expect(findNearestPort(diagram, { x: 1000, y: 1000 }, 20)).toBeNull()
   })
 
-  it('el botón "+" crea un nodo conectado (acción a la derecha, sub-nodo debajo)', () => {
-    const { a, agent, diagram } = setup()
-    const right = createConnectedNode(diagram, a.id, 'out')
-    expect(right.node.type).toBe('n8n.action')
-    expect(right.node.position.x).toBeGreaterThan(a.position.x + 64)
-    expect(right.edge).toMatchObject({ source: a.id, sourcePort: 'out', target: right.node.id, targetPort: 'in' })
-    const below = createConnectedNode(diagram, agent.id, 'model')
-    expect(below.node.type).toBe('n8n.tool')
-    expect(below.edge.data.dashed).toBe(true)
+  it('el botón "+" crea una acción conectada a la derecha', () => {
+    const { a, diagram } = setup()
+    const result = createConnectedNode(diagram, a.id, 'out')
+    expect(result.node.type).toBe('n8n.action')
+    expect(result.node.position.x).toBeGreaterThan(a.position.x + 64)
+    expect(result.edge).toMatchObject({ source: a.id, sourcePort: 'out', target: result.node.id, targetPort: 'in' })
   })
 
   it('reporta con console.error un puerto inválido', () => {
@@ -61,10 +55,9 @@ describe('puertos y conexiones', () => {
     spy.mockRestore()
   })
 
-  it('diagramBounds incluye el espacio de etiquetas', () => {
+  it('diagramBounds incluye todos los nodos y las etiquetas', () => {
     const { diagram } = setup()
-    const b = diagramBounds(diagram)
-    expect(b.height).toBeGreaterThan(400 + 52)
+    expect(diagramBounds(diagram).height).toBeGreaterThan(200)
     expect(diagramBounds(createDiagram())).toBeNull()
   })
 
@@ -79,6 +72,6 @@ describe('puertos y conexiones', () => {
       ],
     })
     expect(clean.nodes).toHaveLength(2)
-    expect(clean.edges.map((e) => e.id)).toEqual(['e1'])
+    expect(clean.edges.map((edge) => edge.id)).toEqual(['e1'])
   })
 })

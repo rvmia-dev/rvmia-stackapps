@@ -9,7 +9,7 @@
   min-height: 0;
   background: var(--df-color-canvas, #1b1b1f);
   color: var(--df-color-text, #f2f2f5);
-  font-family: var(--df-font-family, Roboto, Arial, sans-serif);
+  font-family: var(--df-font-family, "Google Sans Flex", "Google Sans", Roboto, Arial, sans-serif);
   font-size: var(--df-font-size-ui, 14px);
   line-height: 1.4;
   overflow: hidden; /* la herramienta nunca hace scroll; el lienzo maneja su propio desplazamiento */
@@ -48,4 +48,5 @@
     transition-duration: 0.01ms !important;
   }
 }
+
 

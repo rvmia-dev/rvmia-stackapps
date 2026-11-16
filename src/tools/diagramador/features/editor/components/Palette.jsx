@@ -14,13 +14,14 @@ const PALETTE_ORDER_KEY = 'df:palette-order:v1'
 const CATEGORY_PRESENTATION = {
   n8n: ['n8n', 'Automatización', 'workflow'], RVMIA: ['RVMIA', 'Flujo empresarial', 'workflow'],
   azure: ['Azure', 'Arquitectura cloud', 'cloudCog'], aws: ['AWS', 'Arquitectura cloud', 'server'],
-  digitalocean: ['DigitalOcean', 'Infraestructura cloud', 'cloud'], containers: ['Contenedores', 'Kubernetes', 'container'],
-  network: ['Redes', 'Infraestructura', 'network'],
+  digitalocean: ['DigitalOcean', 'Infraestructura cloud', 'cloud'], containers: ['Docker · contenedores', 'Docker · Compose · Kubernetes', 'container'],
+  network: ['Redes', 'Infraestructura', 'network'], ai: ['Arquitectura IA', 'Modelos, agentes y datos', 'workflow'],
   uml: ['UML', 'Software y procesos', 'layers'], 'entity-relations': ['Entidad relación', 'Modelado de datos', 'database'],
   'engineering-handling': ['Manejo de materiales', 'Transporte industrial', 'boxes'], 'hvac-equipment': ['HVAC · equipos', 'Equipos y ciclo', 'fan'],
   'industrial-control': ['Control industrial', 'PLC · PAC · DCS · SCADA', 'circuit'], 'industrial-instrumentation': ['Instrumentación', 'Sensores · medición · válvulas', 'gauge'],
   'industrial-drives': ['Accionamientos', 'Motores · potencia · seguridad', 'settings'], 'industrial-protocols': ['Protocolos industriales', 'Redes y buses de campo', 'network'],
-  'software-architecture': ['Arquitectura de software', 'Aplicaciones · servicios · datos', 'layers'], 'software-delivery': ['Desarrollo y entrega', 'Git · CI/CD · operación', 'workflow'],
+  'software-architecture': ['Arquitectura de software', 'Aplicaciones · servicios · datos', 'layers'], 'software-delivery': ['Desarrollo y entrega', 'Git · Docker · CI/CD', 'workflow'],
+  'nasa-planetary': ['NASA · modelos planetarios 3D', 'Cuerpos celestes · recursos · visualización', 'orbit'],
   collaboration: ['Reuniones y colaboración', 'Meet · Teams · comunicación', 'users'],
   'email-platforms': ['Correo y productividad', 'Gmail · Outlook · Microsoft 365 · Google Workspace', 'mail'],
   forms: ['Formularios y datos', 'Campos · variables · validación', 'file'],
@@ -165,5 +166,6 @@ export default function Palette({ onAdd, tool = 'select', onToolChange, onInsert
     </div>
   )
 }
+
 
 

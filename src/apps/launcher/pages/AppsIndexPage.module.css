@@ -1,6 +1,8 @@
 .page { max-width: 1160px; margin: 0 auto; padding: clamp(24px, 6vw, 64px) clamp(16px, 4vw, 36px); }
 .intro { margin-bottom: 30px; }
-.intro > p { margin: 0 0 8px; color: #4c6b91; font: 700 12px ui-monospace, monospace; letter-spacing: .14em; }
-.intro h1 { margin: 0; color: #142743; font-size: clamp(32px, 6vw, 50px); line-height: 1.08; }
-.intro span { display: block; margin-top: 12px; color: #61718a; font-size: clamp(14px, 2vw, 17px); }
+.intro > p { margin: 0 0 8px; color: #67955a; font: 700 12px var(--rvmia-font-ui); letter-spacing: .14em; }
+.intro h1 { margin: 0; color: #050915; font-size: var(--rvmia-type-display); font-weight: 600; letter-spacing: -.035em; line-height: 1.12; }
+.intro span { display: block; margin-top: 12px; color: #354659; font-size: clamp(14px, 2vw, 17px); }
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 20px; }
+
+

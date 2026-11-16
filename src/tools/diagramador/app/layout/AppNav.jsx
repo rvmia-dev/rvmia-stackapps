@@ -1,14 +1,12 @@
-// AT/A01: navegación principal entre módulos (Diagramas · Asistencia técnica · Mis reportes).
+// Navegación principal del diseñador de diagramas.
 import { createElement } from 'react'
-import { ClipboardList, LifeBuoy, Workflow } from 'lucide-react'
+import { Workflow } from 'lucide-react'
 import { ROUTES } from '@diagramador/app/router/routes.js'
 import { useHashRoute } from '@diagramador/app/router/useHashRoute.js'
 import styles from './AppShell.module.css'
 
 const ITEMS = [
   { route: ROUTES.diagramas, icon: Workflow },
-  { route: ROUTES.asistencia, icon: LifeBuoy },
-  { route: ROUTES.misReportes, icon: ClipboardList },
 ]
 
 export default function AppNav() {

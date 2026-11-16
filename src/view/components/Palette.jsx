@@ -1,7 +1,7 @@
 // VISTA › Paleta de componentes. Arrastrar al lienzo, o tocar para agregar al contenedor seleccionado.
 import React, { useMemo, useState } from "react";
 import { Collapse, Input } from "antd";
-import * as Icons from "@ant-design/icons";
+import { COMPONENT_ICONS } from "./iconRegistry.js";
 import { CATEGORIES, typesByCategory } from "../../model/catalog.js";
 import { endDrag, startDragNew } from "../../controller/dnd.js";
 import { useEditor } from "../../controller/EditorContext.jsx";
@@ -29,7 +29,7 @@ export default function Palette({ onPicked }) {
           children: (
             <div className="vd-palette__grid">
               {g.items.map((it) => {
-                const Icon = Icons[it.icon] || Icons.AppstoreOutlined;
+                const Icon = COMPONENT_ICONS[it.icon] || COMPONENT_ICONS.AppstoreOutlined;
                 return (
                   <div
                     key={it.type}
@@ -52,3 +52,4 @@ export default function Palette({ onPicked }) {
     </div>
   );
 }
+

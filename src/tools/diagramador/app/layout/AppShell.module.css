@@ -9,6 +9,8 @@
   min-width: 0;
   min-height: 0;
   overflow: hidden;
+  /* Propaga el color correspondiente al tema activo a todos los hijos y modales. */
+  color: var(--df-color-text);
 }
 
 .shell[data-canvas-theme="blueprint"] {
@@ -18,13 +20,38 @@
   --df-color-node-border: #4c7899;
   --df-color-node-border-hover: #91d8f2;
   --df-color-edge: #8fc9e4;
-  --df-color-grid-dot: #4db7e633;
+  --df-color-grid-dot: #72c5ec99;
   --df-color-focus: #38bdf8;
   --df-color-surface: #1a2d41;
   --df-color-panel: #142437;
   --df-color-panel-border: #2e4b64;
   --df-color-text: #e6f3fc;
   --df-color-text-muted: #9bb4c7;
+  --df-accent-integration: #b6c9d8;
+  --df-accent-neutral: #e6f3fc;
+}
+
+.shell[data-canvas-theme="graphite"] {
+  /* Grafito técnico: replica la base del diseñador original con contraste reforzado. */
+  --df-color-canvas: #1b1b1f;
+  --df-color-canvas-alt: #212126;
+  --df-color-node: #2a2a30;
+  --df-color-node-border: #8b8b95;
+  --df-color-node-border-hover: #ffffff;
+  --df-color-edge: #b5b5bf;
+  --df-color-grid-dot: #ffffff24;
+  --df-color-focus: #4a8cff;
+  --df-color-surface: #26262b;
+  --df-color-panel: #202024;
+  --df-color-panel-border: #3b3b44;
+  --df-color-text: #f2f2f5;
+  --df-color-text-muted: #b4b4c0;
+  --df-accent-trigger: #ff6d5a;
+  --df-accent-logic: #2ec4a6;
+  --df-accent-integration: #4a8cff;
+  --df-accent-ai: #a47bff;
+  --df-accent-alert: #f5b942;
+  --df-accent-neutral: #e4e4ea;
 }
 
 .shell[data-canvas-theme="light"] {
@@ -34,13 +61,15 @@
   --df-color-node-border: #7d8fa2;
   --df-color-node-border-hover: #243c55;
   --df-color-edge: #52667b;
-  --df-color-grid-dot: #53677b33;
+  --df-color-grid-dot: #53677b66;
   --df-color-focus: #1677ff;
   --df-color-surface: #ffffff;
   --df-color-panel: #f3f6f9;
   --df-color-panel-border: #c8d2dd;
   --df-color-text: #172b40;
   --df-color-text-muted: #5e7083;
+  --df-accent-integration: #354659;
+  --df-accent-neutral: #172b40;
 }
 
 .header {
@@ -54,6 +83,7 @@
   padding-right: max(16px, env(safe-area-inset-right));
   background: var(--df-color-panel);
   border-bottom: 1px solid var(--df-color-panel-border);
+  color: var(--df-color-text);
 }
 .header > svg { flex: 0 0 auto; }
 

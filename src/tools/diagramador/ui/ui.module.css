@@ -18,11 +18,12 @@
 
 .button:hover:not(:disabled) {
   border-color: var(--df-color-node-border);
-  background: #2f2f36;
+  background: color-mix(in srgb, var(--df-color-focus) 10%, var(--df-color-surface));
 }
 
 .button:disabled {
-  opacity: 0.4;
+  opacity: 1;
+  color: var(--df-color-text-muted);
   cursor: not-allowed;
 }
 
@@ -70,6 +71,8 @@
   border-color: var(--df-color-focus);
   outline: none;
 }
+
+.input::placeholder { color: var(--df-color-text-muted); opacity: 1; }
 
 textarea.input {
   min-height: 84px;
@@ -181,8 +184,8 @@ textarea.input {
 }
 
 .primary:hover:not(:disabled) {
-  background: #3a7bea;
-  border-color: #3a7bea;
+  background: color-mix(in srgb, var(--df-color-focus) 84%, #000);
+  border-color: color-mix(in srgb, var(--df-color-focus) 84%, #000);
 }
 
 .block {
@@ -206,6 +209,7 @@ textarea.input {
   border: 1px solid var(--df-color-panel-border);
   border-radius: 14px;
   background: var(--df-color-panel);
+  color: var(--df-color-text);
   box-shadow: 0 24px 64px rgb(0 0 0 / 0.5);
   animation: df-pop 0.18s ease-out both;
 }

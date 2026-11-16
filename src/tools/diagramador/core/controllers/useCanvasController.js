@@ -5,7 +5,7 @@ import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { GRID, ZOOM } from '@diagramador/config/constants.js'
 import { createEdge } from '@diagramador/core/model/diagram.js'
 import { createId } from '@diagramador/core/model/id.js'
-import { bezierPath, distance, rectFromPoints, rectsIntersect, snap, zoomAt } from '@diagramador/core/model/geometry.js'
+import { connectionPath, distance, rectFromPoints, rectsIntersect, removeRouteVertex, snap, zoomAt } from '@diagramador/core/model/geometry.js'
 import { createConnectedNode } from '@diagramador/core/model/operations.js'
 import { findNearestPort, getPort, isValidConnection, nodeRect, normalizeConnection, portPosition } from '@diagramador/core/model/ports.js'
 import { actions } from '@diagramador/core/store/actions.js'
@@ -13,13 +13,17 @@ import { actions } from '@diagramador/core/store/actions.js'
 const DRAG_THRESHOLD = 4 // px de pantalla antes de considerar que hubo arrastre
 const PORT_SNAP = 22 // px de pantalla para "imantar" una conexión a un puerto
 
-const HIT_SELECTOR = '[data-image-resize],[data-edge-control],[data-edge-endpoint],[data-plus],[data-port],[data-node-id],[data-edge-id]'
+const HIT_SELECTOR = '[data-image-resize],[data-edge-endpoint],[data-edge-bezier-handle],[data-edge-segment-index],[data-edge-route-vertex],[data-edge-waypoint-remove],[data-edge-waypoint],[data-plus],[data-port],[data-node-id],[data-edge-id]'
 
 function readTarget(eventTarget) {
   const el = eventTarget?.closest?.(HIT_SELECTOR)
   if (!el) return { kind: 'background' }
   if (el.dataset.imageResize) return { kind: 'image-resize', nodeId: el.dataset.imageResize }
-  if (el.dataset.edgeControl !== undefined) return { kind: 'edge-control', edgeId: el.dataset.edgeId, controlIndex: Number(el.dataset.edgeControl) }
+  if (el.dataset.edgeSegmentIndex !== undefined) return { kind: 'edge-segment', edgeId: el.dataset.edgeId, waypointIndex: Number(el.dataset.edgeSegmentIndex) }
+  if (el.dataset.edgeRouteVertex !== undefined) return { kind: 'edge-route-vertex', edgeId: el.dataset.edgeId, vertexIndex: Number(el.dataset.edgeRouteVertex) }
+  if (el.dataset.edgeBezierHandle !== undefined) return { kind: 'edge-bezier-handle', edgeId: el.dataset.edgeId, handleIndex: Number(el.dataset.edgeBezierHandle) }
+  if (el.dataset.edgeWaypointRemove !== undefined) return { kind: 'edge-waypoint-remove', edgeId: el.dataset.edgeId, waypointIndex: Number(el.dataset.edgeWaypointRemove) }
+  if (el.dataset.edgeWaypoint !== undefined) return { kind: 'edge-waypoint', edgeId: el.dataset.edgeId, waypointIndex: Number(el.dataset.edgeWaypoint) }
   if (el.dataset.edgeEndpoint) return { kind: 'edge-endpoint', edgeId: el.dataset.edgeId, endpoint: el.dataset.edgeEndpoint }
   if (el.dataset.plus) {
     const [nodeId, portId] = el.dataset.plus.split(':')
@@ -135,6 +139,34 @@ function distanceToSegment(point, a, b) {
   return pointDistance(point, { x: a.x + t * dx, y: a.y + t * dy })
 }
 
+function shiftRouteSegment(routePoints, segmentIndex, delta, snapToGrid, gridSize) {
+  const start = routePoints[segmentIndex]
+  const end = routePoints[segmentIndex + 1]
+  if (!start || !end) return null
+  const length = Math.hypot(end.x - start.x, end.y - start.y)
+  if (!length) return null
+
+  const normal = { x: -(end.y - start.y) / length, y: (end.x - start.x) / length }
+  let offset = delta.x * normal.x + delta.y * normal.y
+  if (snapToGrid) offset = snap(offset, gridSize)
+  if (Math.abs(offset) < 0.01) return routePoints.slice(1, -1)
+  const shift = (point) => ({ x: point.x + normal.x * offset, y: point.y + normal.y * offset })
+
+  // Si la línea aún no tiene quiebres, crear los dos necesarios para desplazar
+  // el tramo sin mover los puertos de los nodos.
+  if (routePoints.length === 2) return [shift(start), shift(end)]
+
+  const points = routePoints.map((point) => ({ ...point }))
+  const lastSegment = segmentIndex === routePoints.length - 2
+  if (segmentIndex === 0) points[1] = shift(points[1])
+  else if (lastSegment) points[points.length - 2] = shift(points[points.length - 2])
+  else {
+    points[segmentIndex] = shift(points[segmentIndex])
+    points[segmentIndex + 1] = shift(points[segmentIndex + 1])
+  }
+  return points.slice(1, -1)
+}
+
 /**
  * @param {{ state, dispatch, vp, snapToGrid?: boolean }} params
  *   state: estado del editor · dispatch: del store · vp: resultado de useViewport
@@ -146,6 +178,7 @@ export function useCanvasController({ state, dispatch, vp, snapToGrid = false, g
   }, [state])
   const gesture = useRef(null)
   const pointers = useRef(new Map())
+  const lastPointerTarget = useRef(null)
   const [draft, setDraft] = useState(null) // { from:{x,y,side}, to:{x,y,side?}, valid }
   const [marquee, setMarquee] = useState(null) // { x, y, width, height } en mundo
   const [drawingDraft, setDrawingDraft] = useState(null)
@@ -167,11 +200,101 @@ export function useCanvasController({ state, dispatch, vp, snapToGrid = false, g
     setMarquee(null)
   }, [vp])
 
+  const onDoubleClick = useCallback((event, targetHint = null) => {
+    try {
+      const targetElement = document.elementFromPoint?.(event.clientX, event.clientY)
+      const hitTarget = readTarget(targetElement)
+      const recentTarget = lastPointerTarget.current
+      const isRecentPoint = recentTarget && Date.now() - recentTarget.time < 700
+        && Math.hypot(event.clientX - recentTarget.x, event.clientY - recentTarget.y) < 8
+      const pointKinds = ['edge-waypoint', 'edge-route-vertex', 'edge-bezier-handle']
+      const target = targetHint || (pointKinds.includes(hitTarget.kind) ? hitTarget
+        : isRecentPoint && pointKinds.includes(recentTarget.kind) ? recentTarget
+          : readTarget(event.target))
+      if (!['edge', 'edge-waypoint', 'edge-route-vertex', 'edge-bezier-handle'].includes(target.kind)) return
+      event.preventDefault()
+      event.stopPropagation()
+      const { present: diagram } = stateRef.current
+      const edge = diagram.edges.find((item) => item.id === target.edgeId)
+      if (!edge) return
+
+      if (target.kind === 'edge-waypoint' || target.kind === 'edge-route-vertex' || target.kind === 'edge-bezier-handle') {
+        if (target.kind === 'edge-bezier-handle') {
+          const curveOffsets = [...(edge.data?.curveOffsets || [{ x: 0, y: 0 }, { x: 0, y: 0 }])]
+          curveOffsets[target.handleIndex] = { x: 0, y: 0 }
+          dispatch(actions.checkpoint())
+          dispatch(actions.updateEdgeData(edge.id, { curveOffsets }, true))
+          return
+        }
+        if (target.kind === 'edge-waypoint') {
+          const waypoints = edge.data?.waypoints || []
+          if (!waypoints[target.waypointIndex]) return
+          dispatch(actions.checkpoint())
+          dispatch(actions.updateEdgeData(edge.id, { waypoints: waypoints.filter((_, index) => index !== target.waypointIndex), routeVertices: [] }, true))
+          return
+        }
+        const sourceNode = diagram.nodes.find((node) => node.id === edge.source)
+        const targetNode = diagram.nodes.find((node) => node.id === edge.target)
+        const sourcePort = sourceNode && getPort(sourceNode, edge.sourcePort)
+        const targetPort = targetNode && getPort(targetNode, edge.targetPort)
+        if (!sourceNode || !targetNode || !sourcePort || !targetPort) {
+          console.error('[diagramador:EDGE_ROUTE_DELETE_INVALID_ENDPOINTS]', { edgeId: edge.id, sourceId: edge.source, targetId: edge.target })
+          return
+        }
+        dispatch(actions.checkpoint())
+        const routeVertices = removeRouteVertex(portPosition(sourceNode, sourcePort), portPosition(targetNode, targetPort), edge.data?.routeVertices || [], target.vertexIndex, edge.data?.route)
+        dispatch(actions.updateEdgeData(edge.id, { routeVertices, waypoints: [] }, true))
+        return
+      }
+
+      const sourceNode = diagram.nodes.find((node) => node.id === edge.source)
+      const targetNode = diagram.nodes.find((node) => node.id === edge.target)
+      const sourcePort = sourceNode && getPort(sourceNode, edge.sourcePort)
+      const targetPort = targetNode && getPort(targetNode, edge.targetPort)
+      if (!sourceNode || !targetNode || !sourcePort || !targetPort) return
+      const from = portPosition(sourceNode, sourcePort)
+      const to = portPosition(targetNode, targetPort)
+      const route = edge.data?.route || 'bezier'
+      const geometry = connectionPath(from, to, { route, curveOffsets: edge.data?.curveOffsets, waypoints: edge.data?.waypoints, routeVertices: edge.data?.routeVertices })
+      const world = vp.toWorld(event.clientX, event.clientY)
+      const segmentIndex = (geometry.editPoints || []).reduce((nearest, item) => (
+        !nearest || distance(item.point, world) < distance(nearest.point, world) ? item : nearest
+      ), null)?.index ?? 0
+      const point = { x: world.x, y: world.y }
+
+      dispatch(actions.checkpoint())
+      if (route === 'orthogonal' || route === 'step' || route === 'bezier') {
+        const routeVertices = edge.data?.routeVertices || []
+        if ((route === 'orthogonal' || route === 'step') && routeVertices.length) {
+          const next = [...routeVertices]
+          next.splice(Math.min(segmentIndex, next.length), 0, point)
+          dispatch(actions.updateEdgeData(edge.id, { routeVertices: next, waypoints: [] }, true))
+        } else {
+          const waypoints = [...(edge.data?.waypoints || [])]
+          const insertAt = route === 'bezier' ? segmentIndex : Math.min(Math.floor(segmentIndex / 2), waypoints.length)
+          waypoints.splice(insertAt, 0, point)
+          dispatch(actions.updateEdgeData(edge.id, { waypoints, routeVertices: [] }, true))
+        }
+      } else {
+        const routeVertices = [...(edge.data?.routeVertices || [])]
+        routeVertices.splice(Math.min(segmentIndex, routeVertices.length), 0, point)
+        dispatch(actions.updateEdgeData(edge.id, { routeVertices, waypoints: [] }, true))
+      }
+    } catch (error) {
+      console.error('[diagramador:EDGE_ROUTE_EDIT_FAILED]', error)
+    }
+  }, [dispatch, vp])
+
   const onPointerDown = useCallback(
     (event) => {
       try {
         if (event.button !== 0 && event.button !== 1 && event.button !== 2) return
-        event.currentTarget.setPointerCapture?.(event.pointerId)
+        const initialTarget = readTarget(event.target)
+        lastPointerTarget.current = { ...initialTarget, x: event.clientX, y: event.clientY, time: Date.now() }
+        const routeControlKinds = ['edge-waypoint', 'edge-route-vertex', 'edge-bezier-handle']
+        if (!(event.button === 2 && routeControlKinds.includes(initialTarget.kind))) {
+          event.currentTarget.setPointerCapture?.(event.pointerId)
+        }
         const local = vp.toLocal(event.clientX, event.clientY)
         pointers.current.set(event.pointerId, local)
         if (pointers.current.size === 2) {
@@ -181,7 +304,7 @@ export function useCanvasController({ state, dispatch, vp, snapToGrid = false, g
         if (pointers.current.size > 2) return
 
         const world = vp.toWorld(event.clientX, event.clientY)
-        const target = event.button === 1 || event.button === 2 ? { kind: 'background' } : readTarget(event.target)
+        const target = event.button === 1 ? { kind: 'background' } : readTarget(event.target)
         const { present: diagram, selection } = stateRef.current
         const additive = event.shiftKey || event.ctrlKey || event.metaKey
         const base = { startLocal: local, startWorld: world, moved: false, pointerId: event.pointerId, rightButton: event.button === 2 }
@@ -195,8 +318,79 @@ export function useCanvasController({ state, dispatch, vp, snapToGrid = false, g
           return
         }
 
-        if (target.kind === 'edge-control' || target.kind === 'edge-endpoint') {
+        const dragSelectedEdge = target.kind === 'edge' && selection.edges.includes(target.edgeId)
+        if (target.kind === 'edge-segment' || dragSelectedEdge) {
           const edge = diagram.edges.find((item) => item.id === target.edgeId)
+          const sourceNode = diagram.nodes.find((node) => node.id === edge?.source)
+          const targetNode = diagram.nodes.find((node) => node.id === edge?.target)
+          const sourcePort = getPort(sourceNode, edge?.sourcePort)
+          const targetPort = getPort(targetNode, edge?.targetPort)
+          if (!edge || !sourcePort || !targetPort) return
+          const route = edge.data?.route || 'bezier'
+          const geometry = connectionPath(portPosition(sourceNode, sourcePort), portPosition(targetNode, targetPort), {
+            route,
+            curveOffsets: edge.data?.curveOffsets,
+            waypoints: edge.data?.waypoints,
+            routeVertices: edge.data?.routeVertices,
+          })
+          const closestSegment = (geometry.editPoints || []).reduce((nearest, item) => (
+            !nearest || distance(item.point, world) < distance(nearest.point, world) ? item : nearest
+          ), null)
+          const segmentIndex = target.kind === 'edge-segment' ? target.waypointIndex : closestSegment?.index
+          if (!Number.isInteger(segmentIndex)) return
+          const control = geometry.editPoints?.find((item) => item.index === segmentIndex)
+          if (!control) return
+          dispatch(actions.setSelection([], [edge.id]))
+          dispatch(actions.checkpoint())
+          gesture.current = {
+            ...base,
+            mode: 'edge-segment',
+            edgeId: edge.id,
+            route,
+            segmentIndex,
+            routePoints: geometry.routePoints || [],
+            baseWaypoints: Array.isArray(edge.data?.waypoints) ? edge.data.waypoints : [],
+            baseRouteVertices: Array.isArray(edge.data?.routeVertices) ? edge.data.routeVertices : [],
+            baseCurveOffsets: Array.isArray(edge.data?.curveOffsets) ? edge.data.curveOffsets.map((point) => ({ x: point.x, y: point.y })) : [{ x: 0, y: 0 }, { x: 0, y: 0 }],
+          }
+          return
+        }
+
+        if (target.kind === 'edge-bezier-handle') {
+          const edge = diagram.edges.find((item) => item.id === target.edgeId)
+          const sourceNode = diagram.nodes.find((node) => node.id === edge?.source)
+          const targetNode = diagram.nodes.find((node) => node.id === edge?.target)
+          const sourcePort = sourceNode && getPort(sourceNode, edge?.sourcePort)
+          const targetPort = targetNode && getPort(targetNode, edge?.targetPort)
+          if (!edge || !sourcePort || !targetPort || !Number.isInteger(target.handleIndex)) return
+          dispatch(actions.setSelection([], [edge.id]))
+          dispatch(actions.checkpoint())
+          gesture.current = { ...base, mode: 'edge-bezier-handle', edgeId: edge.id, handleIndex: target.handleIndex }
+          return
+        }
+
+        if (target.kind === 'edge-endpoint' || target.kind === 'edge-waypoint' || target.kind === 'edge-waypoint-remove' || target.kind === 'edge-route-vertex') {
+          const edge = diagram.edges.find((item) => item.id === target.edgeId)
+          if (target.kind === 'edge-route-vertex') {
+            const routeVertices = edge?.data?.routeVertices || []
+            if (!edge || !Number.isInteger(target.vertexIndex) || !routeVertices[target.vertexIndex]) return
+            dispatch(actions.setSelection([], [edge.id]))
+            dispatch(actions.checkpoint())
+            gesture.current = { ...base, mode: 'edge-route-vertex', edgeId: edge.id, vertexIndex: target.vertexIndex }
+            return
+          }
+          if (target.kind === 'edge-waypoint' || target.kind === 'edge-waypoint-remove') {
+            const waypoints = edge?.data?.waypoints || []
+            if (!edge || !Number.isInteger(target.waypointIndex) || !waypoints[target.waypointIndex]) return
+            dispatch(actions.setSelection([], [edge.id]))
+            dispatch(actions.checkpoint())
+            if (target.kind === 'edge-waypoint-remove' || event.altKey) {
+              dispatch(actions.updateEdgeData(edge.id, { waypoints: waypoints.filter((_, index) => index !== target.waypointIndex) }))
+              return
+            }
+            gesture.current = { ...base, mode: 'edge-waypoint', edgeId: edge.id, waypointIndex: target.waypointIndex }
+            return
+          }
           const sourceNode = diagram.nodes.find((node) => node.id === edge?.source)
           const targetNode = diagram.nodes.find((node) => node.id === edge?.target)
           const sourcePort = getPort(sourceNode, edge?.sourcePort)
@@ -204,12 +398,7 @@ export function useCanvasController({ state, dispatch, vp, snapToGrid = false, g
           if (!edge || !sourcePort || !targetPort) return
           dispatch(actions.setSelection([], [edge.id]))
           dispatch(actions.checkpoint())
-          if (target.kind === 'edge-control') {
-            const curve = bezierPath(portPosition(sourceNode, sourcePort), portPosition(targetNode, targetPort), edge.data?.curveOffsets)
-            gesture.current = { ...base, mode: 'edge-control', edgeId: edge.id, controlIndex: target.controlIndex, baseControl: target.controlIndex === 0 ? curve.baseC1 : curve.baseC2 }
-          } else {
-            gesture.current = { ...base, mode: 'edge-endpoint', edgeId: edge.id, endpoint: target.endpoint }
-          }
+          gesture.current = { ...base, mode: 'edge-endpoint', edgeId: edge.id, endpoint: target.endpoint }
           return
         }
 
@@ -356,12 +545,64 @@ export function useCanvasController({ state, dispatch, vp, snapToGrid = false, g
             setAlignmentGuides(calculateDragGuides(movingNodes, fixedNodes, zoom, canvasBounds))
             break
           }
-          case 'edge-control': {
+          case 'edge-segment': {
+            const edge = diagram.edges.find((item) => item.id === g.edgeId)
+            if (!edge) break
+            const delta = { x: world.x - g.startWorld.x, y: world.y - g.startWorld.y }
+            if (g.route === 'bezier' && !g.baseRouteVertices.length) {
+              if (!g.baseWaypoints.length) {
+                const curveOffsets = g.baseCurveOffsets.map((point) => ({ x: point.x + delta.x, y: point.y + delta.y }))
+                dispatch(actions.updateEdgeData(g.edgeId, { curveOffsets }, true))
+              } else {
+                const lastIndex = g.baseWaypoints.length - 1
+                const pointIndexes = g.segmentIndex <= 0 ? [0]
+                  : g.segmentIndex >= g.baseWaypoints.length ? [lastIndex]
+                    : [g.segmentIndex - 1, g.segmentIndex]
+                const waypoints = g.baseWaypoints.map((point, index) => pointIndexes.includes(index)
+                  ? { x: snapToGrid ? snap(point.x + delta.x, gridSize) : point.x + delta.x, y: snapToGrid ? snap(point.y + delta.y, gridSize) : point.y + delta.y }
+                  : point)
+                dispatch(actions.updateEdgeData(g.edgeId, { waypoints }, true))
+              }
+            } else {
+              if (g.routePoints.length > 48) break
+              const routeVertices = shiftRouteSegment(g.routePoints, g.segmentIndex, delta, snapToGrid, gridSize)
+              if (routeVertices) dispatch(actions.updateEdgeData(g.edgeId, { routeVertices, waypoints: [], curveOffsets: [] }, true))
+            }
+            break
+          }
+          case 'edge-bezier-handle': {
             const edge = stateRef.current.present.edges.find((item) => item.id === g.edgeId)
-            if (!edge || !Number.isInteger(g.controlIndex) || g.controlIndex < 0 || g.controlIndex > 1) break
-            const offsets = Array.isArray(edge.data?.curveOffsets) ? edge.data.curveOffsets.map((point) => ({ x: Number(point?.x) || 0, y: Number(point?.y) || 0 })) : [{ x: 0, y: 0 }, { x: 0, y: 0 }]
-            offsets[g.controlIndex] = { x: world.x - g.baseControl.x, y: world.y - g.baseControl.y }
-            dispatch(actions.updateEdgeData(g.edgeId, { curveOffsets: offsets }, true))
+            if (!edge) break
+            const sourceNode = stateRef.current.present.nodes.find((node) => node.id === edge.source)
+            const targetNode = stateRef.current.present.nodes.find((node) => node.id === edge.target)
+            const sourcePort = sourceNode && getPort(sourceNode, edge.sourcePort)
+            const targetPort = targetNode && getPort(targetNode, edge.targetPort)
+            if (!sourcePort || !targetPort) break
+            const curve = bezierPath(portPosition(sourceNode, sourcePort), portPosition(targetNode, targetPort), [])
+            const base = g.handleIndex === 0 ? curve.baseC1 : curve.baseC2
+            const curveOffsets = [...(edge.data?.curveOffsets || [{ x: 0, y: 0 }, { x: 0, y: 0 }])]
+            curveOffsets[g.handleIndex] = { x: world.x - base.x, y: world.y - base.y }
+            dispatch(actions.updateEdgeData(g.edgeId, { curveOffsets, waypoints: [], routeVertices: [] }, true))
+            break
+          }
+          case 'edge-route-vertex': {
+            const edge = stateRef.current.present.edges.find((item) => item.id === g.edgeId)
+            const routeVertices = edge?.data?.routeVertices
+            if (!edge || !Array.isArray(routeVertices) || !routeVertices[g.vertexIndex]) break
+            const next = routeVertices.map((point, index) => index === g.vertexIndex
+              ? { x: snapToGrid ? snap(world.x, gridSize) : world.x, y: snapToGrid ? snap(world.y, gridSize) : world.y }
+              : point)
+            dispatch(actions.updateEdgeData(g.edgeId, { routeVertices: next }, true))
+            break
+          }
+          case 'edge-waypoint': {
+            const edge = stateRef.current.present.edges.find((item) => item.id === g.edgeId)
+            const waypoints = edge?.data?.waypoints
+            if (!edge || !Array.isArray(waypoints) || !waypoints[g.waypointIndex]) break
+            const next = waypoints.map((point, index) => index === g.waypointIndex
+              ? { x: snapToGrid ? snap(world.x, gridSize) : world.x, y: snapToGrid ? snap(world.y, gridSize) : world.y }
+              : point)
+            dispatch(actions.updateEdgeData(g.edgeId, { waypoints: next }, true))
             break
           }
           case 'edge-endpoint': {
@@ -376,18 +617,8 @@ export function useCanvasController({ state, dispatch, vp, snapToGrid = false, g
                 : { source: edge.source, sourcePort: edge.sourcePort, target: node.id, targetPort: port.id }
               return isValidConnection(diagramWithoutEdge, connection)
             })
-            if (nearest) {
-              const patch = g.endpoint === 'source'
-                ? { source: nearest.nodeId, sourcePort: nearest.port.id }
-                : { target: nearest.nodeId, targetPort: nearest.port.id }
-              const connection = {
-                source: g.endpoint === 'source' ? patch.source : edge.source,
-                sourcePort: g.endpoint === 'source' ? patch.sourcePort : edge.sourcePort,
-                target: g.endpoint === 'target' ? patch.target : edge.target,
-                targetPort: g.endpoint === 'target' ? patch.targetPort : edge.targetPort,
-              }
-              dispatch(actions.reconnectEdge(g.edgeId, connection, true))
-            }
+            // Mantiene el enlace original durante el arrastre; confirma al soltar.
+            g.nearest = nearest
             break
           }
           case 'connect': {
@@ -401,7 +632,9 @@ export function useCanvasController({ state, dispatch, vp, snapToGrid = false, g
             break
           }
           case 'edge-endpoint':
-          case 'edge-control':
+          case 'edge-segment':
+          case 'edge-waypoint':
+          case 'edge-route-vertex':
           case 'image-resize':
             break
           case 'marquee':
@@ -462,9 +695,25 @@ export function useCanvasController({ state, dispatch, vp, snapToGrid = false, g
           case 'drag':
             if (!g.moved && g.collapseTo && selection.nodes.length > 1) dispatch(actions.setSelection([g.collapseTo], []))
             break
-          case 'edge-endpoint':
-          case 'edge-control':
+          case 'edge-endpoint': {
+            const edge = diagram.edges.find((item) => item.id === g.edgeId)
+            if (!edge || !g.moved) break
+            const world = vp.toWorld(event.clientX, event.clientY)
+            const diagramWithoutEdge = { ...diagram, edges: diagram.edges.filter((item) => item.id !== edge.id) }
+            const nearest = findNearestPort(diagramWithoutEdge, world, PORT_SNAP / Math.max(0.2, vp.viewportRef.current.zoom || 1), (node, port) => {
+              const connection = g.endpoint === 'source'
+                ? { source: node.id, sourcePort: port.id, target: edge.target, targetPort: edge.targetPort }
+                : { source: edge.source, sourcePort: edge.sourcePort, target: node.id, targetPort: port.id }
+              return isValidConnection(diagramWithoutEdge, connection)
+            })
+            if (nearest) {
+              const connection = g.endpoint === 'source'
+                ? { source: nearest.nodeId, sourcePort: nearest.port.id, target: edge.target, targetPort: edge.targetPort }
+                : { source: edge.source, sourcePort: edge.sourcePort, target: nearest.nodeId, targetPort: nearest.port.id }
+              dispatch(actions.reconnectEdge(edge.id, connection, true))
+            }
             break
+          }
           case 'marquee':
             if (g.moved) {
               const rect = rectFromPoints(g.startWorld, vp.toWorld(event.clientX, event.clientY))
@@ -504,5 +753,5 @@ export function useCanvasController({ state, dispatch, vp, snapToGrid = false, g
     [finish],
   )
 
-  return { handlers: { onPointerDown, onPointerMove, onPointerUp, onPointerCancel }, draft, marquee, drawingDraft, alignmentGuides }
+  return { handlers: { onPointerDown, onPointerMove, onPointerUp, onPointerCancel, onDoubleClick }, draft, marquee, drawingDraft, alignmentGuides }
 }

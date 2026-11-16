@@ -5,8 +5,8 @@ import { truncate } from './text.jsx'
 
 export const ARROW_ID = 'df-arrow'
 
-function EdgeView({ edge, from, to, selected, readOnly }) {
-  const { d, mid } = connectionPath(from, to, { route: edge.data?.route, curveOffsets: edge.data?.curveOffsets })
+function EdgeView({ edge, from, to, selected, readOnly, onEdgeDoubleClick }) {
+  const { d, mid } = connectionPath(from, to, { route: edge.data?.route, curveOffsets: edge.data?.curveOffsets, waypoints: edge.data?.waypoints, routeVertices: edge.data?.routeVertices })
   const lineStyle = edge.data?.lineStyle || (edge.data?.dashed ? 'dashed' : 'solid')
   const arrow = edge.data?.arrow || (edge.data?.dashed ? 'none' : 'end')
   const label = truncate(edge.data?.label, 24)
@@ -15,7 +15,7 @@ function EdgeView({ edge, from, to, selected, readOnly }) {
   const labelWidth = label.length * 6.2 + 10
   return (
     <g className={classes} data-edge-id={readOnly ? undefined : edge.id}>
-      {!readOnly && <path className="df-edge__hit" d={d} />}
+      {!readOnly && <path className="df-edge__hit" d={d} onDoubleClick={(event) => onEdgeDoubleClick?.(event, { kind: 'edge', edgeId: edge.id })} />}
       <path className="df-edge__line" d={d} style={lineStyleProps} markerStart={arrow === 'start' || arrow === 'both' ? `url(#${ARROW_ID})` : undefined} markerEnd={arrow === 'end' || arrow === 'both' ? `url(#${ARROW_ID})` : undefined} />
       {label && (
         <g>

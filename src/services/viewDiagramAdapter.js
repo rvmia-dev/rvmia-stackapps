@@ -3,6 +3,9 @@ import { T } from "../model/flowToViews.js";
 
 export const STACK_INTERCHANGE_FORMAT = "RVMIA-stack-apps";
 export const STACK_INTERCHANGE_VERSION = 1;
+// Marca anterior de formato: se conserva únicamente para abrir exportaciones ya existentes.
+export const LEGACY_STACK_INTERCHANGE_FORMAT = "jag-stack-apps";
+export const LEGACY_DESIGNER_FILE_FORMAT = "jag-disenador-vistas";
 
 function visit(node, fn) {
   if (!node || typeof node !== "object") return;
@@ -54,6 +57,7 @@ export function projectToDiagram(project) {
 }
 
 export function isStackInterchange(value) {
-  return value?.format === STACK_INTERCHANGE_FORMAT && value?.version === STACK_INTERCHANGE_VERSION;
+  return [STACK_INTERCHANGE_FORMAT, LEGACY_STACK_INTERCHANGE_FORMAT].includes(value?.format)
+    && value?.version === STACK_INTERCHANGE_VERSION;
 }
 

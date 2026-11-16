@@ -1,11 +1,11 @@
 // VD/A02: + icono 'screen' (Monitor) para la figura Pantalla.
 // A05: catálogo de iconos genéricos (lucide-react, licencia ISC). Sin logos de marcas.
 import {
-  Activity, AirVent, AlertTriangle, ArrowDownUp, ArrowRightLeft, Bell, Binary, Bot, Building2,
-  Cable, Calculator, Calendar, CheckCircle2, CircleCheck, CircleDot, CircuitBoard, Clock, Cloud, CloudCog, Code,
+  Activity, AirVent, AlertTriangle, ArrowDownUp, ArrowRightLeft, Bell, Binary, Building2,
+  Bot, Brain, Cable, Calculator, Calendar, CheckCircle2, CircleCheck, CircleDot, CircuitBoard, Clock, Cloud, CloudCog, Code,
   Container, Cpu, Database, DatabaseZap, DoorOpen, Droplets, Eye, Fan, FileText, Filter, Flame, Folder, Gauge,
   GitBranch, Globe, Hammer, HardDrive, Heater, Key, Layers, Link, Mail, MemoryStick, MessageSquare, Microchip,
-  Monitor, Network, Package, PanelsTopLeft, Play, Plug, Power, Repeat, Router, Scan, Search, Send, Server, ServerCog, Settings, ShoppingCart, Split, MousePointer2, Hand, Pencil, Eraser,
+  Monitor, Network, Orbit, Package, PanelsTopLeft, Play, Plug, Power, Repeat, Router, Scan, Search, Send, Server, ServerCog, Settings, ShoppingCart, Split, MousePointer2, Hand, Pencil, Eraser,
   ShieldCheck, Siren, SlidersHorizontal, Snowflake, Table, Tag, Thermometer, Timer, Boxes, TriangleAlert, UserRound,
   Users, VolumeX, Waves, Webhook, Wind, Workflow, Wrench, Zap,
 } from 'lucide-react'
@@ -18,6 +18,7 @@ export const ICONS = Object.freeze({
   calendar: { label: 'Calendario', component: Calendar },
   webhook: { label: 'Webhook', component: Webhook },
   globe: { label: 'HTTP / Web', component: Globe },
+  orbit: { label: 'Órbita / modelo planetario', component: Orbit },
   link: { label: 'Enlace', component: Link },
   mail: { label: 'Correo', component: Mail },
   message: { label: 'Mensaje', component: MessageSquare },
@@ -37,6 +38,7 @@ export const ICONS = Object.freeze({
   repeat: { label: 'Repetir', component: Repeat },
   check: { label: 'Aprobado', component: CircleCheck },
   bot: { label: 'Agente', component: Bot },
+  brain: { label: 'Modelo', component: Brain },
   cpu: { label: 'Procesador', component: Cpu },
   memory: { label: 'Memoria', component: MemoryStick },
   users: { label: 'Usuarios', component: Users },
@@ -107,4 +109,5 @@ export function getIcon(name) {
   const key = String(name || '').replace(/-([a-z])/g, (_match, char) => char.toUpperCase())
   return (ICONS[name] || ICONS[key])?.component || ICONS.settings.component
 }
+
 

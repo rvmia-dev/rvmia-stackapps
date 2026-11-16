@@ -25,13 +25,13 @@
   background: var(--df-color-canvas);
 }
 
-.canvasSearch { position: absolute; z-index: 12; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); width: min(340px, calc(100% - 24px)); font-family: var(--df-font-family, system-ui, sans-serif); }
+.canvasSearch { position: absolute; z-index: 12; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); width: min(340px, calc(100% - 24px)); font-family: var(--df-font-family, "Google Sans Flex", "Google Sans", Roboto, Arial, sans-serif); }
 .canvasSearchToggle { display: grid; place-items: center; width: 40px; height: 40px; margin-left: auto; border: 1px solid var(--df-color-panel-border); border-radius: 10px; background: color-mix(in srgb, var(--df-color-panel) 94%, transparent); color: var(--df-color-text); cursor: pointer; box-shadow: 0 5px 18px #0005; }
 .canvasSearchToggle:hover { border-color: var(--df-color-focus); color: var(--df-color-focus); }
 .canvasSearchPanel { overflow: hidden; border: 1px solid var(--df-color-panel-border); border-radius: 11px; background: color-mix(in srgb, var(--df-color-panel) 97%, transparent); box-shadow: 0 12px 32px #0008; backdrop-filter: blur(12px); }
 .canvasSearchInputWrap { display: flex; align-items: center; gap: 9px; min-height: 42px; padding: 0 10px; color: var(--df-color-text-muted); }
 .canvasSearchInputWrap input { flex: 1; min-width: 0; height: 40px; border: 0; outline: 0; background: transparent; color: var(--df-color-text); font: inherit; font-size: 13px; }
-.canvasSearchInputWrap input::placeholder { color: var(--df-color-text-muted); }
+.canvasSearchInputWrap input::placeholder { color: var(--df-color-text-muted); opacity: 1; }
 .canvasSearchInputWrap > button { display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 6px; background: transparent; color: var(--df-color-text-muted); cursor: pointer; }
 .canvasSearchInputWrap > button:hover { background: color-mix(in srgb, var(--df-color-focus) 14%, transparent); color: var(--df-color-text); }
 .canvasSearchResults { max-height: min(330px, 48vh); overflow: auto; padding: 5px; border-top: 1px solid var(--df-color-panel-border); }
@@ -207,6 +207,7 @@
 .designToolShort { display: none; }
 .paletteSearchLabel { color: var(--df-color-text-muted); font-size: 11px; font-weight: 650; }
 .paletteSearch { width: 100%; min-height: 38px; padding: 8px 10px; border: 1px solid var(--df-color-panel-border); border-radius: 8px; background: var(--df-color-canvas); color: var(--df-color-text); font: inherit; }
+.paletteSearch::placeholder { color: var(--df-color-text-muted); opacity: 1; }
 .paletteSearch:focus { border-color: var(--df-color-focus); outline: 2px solid color-mix(in srgb, var(--df-color-focus) 24%, transparent); }
 .paletteGroup { min-width: 0; border: 1px solid var(--df-color-panel-border); border-radius: 10px; background: linear-gradient(145deg, color-mix(in srgb, var(--df-color-surface) 86%, transparent), color-mix(in srgb, var(--df-color-panel) 94%, transparent)); overflow: hidden; transition: border-color .18s ease, box-shadow .18s ease; }
 .paletteGroup:hover { border-color: color-mix(in srgb, var(--palette-accent) 52%, var(--df-color-panel-border)); }
@@ -405,6 +406,7 @@
 .newProjectLabel { display: grid; gap: 7px; color: var(--df-color-text); font-size: 12px; font-weight: 650; }
 .newProjectInput { width: 100%; min-height: 40px; box-sizing: border-box; padding: 9px 11px; border: 1px solid var(--df-color-panel-border); border-radius: 8px; outline: none; background: var(--df-color-canvas); color: var(--df-color-text); font: inherit; }
 .newProjectInput:focus { border-color: var(--df-color-focus); box-shadow: 0 0 0 3px color-mix(in srgb, var(--df-color-focus) 18%, transparent); }
+.newProjectInput::placeholder { color: var(--df-color-text-muted); opacity: 1; }
 .savedProjectList { display: grid; gap: 8px; max-height: min(55vh, 520px); overflow: auto; margin: 0; padding: 0; list-style: none; }
 .savedProjectItem { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; padding: 11px 12px; border: 1px solid var(--df-color-panel-border); border-radius: 9px; background: color-mix(in srgb, var(--df-color-panel) 80%, transparent); }
 .savedProjectItem > div:first-child { display: grid; gap: 4px; min-width: 0; }
@@ -491,3 +493,4 @@
   background: var(--df-color-canvas);
   font-size: 12px;
 }
+

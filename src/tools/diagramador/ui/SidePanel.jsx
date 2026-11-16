@@ -3,7 +3,7 @@ import { PanelLeftClose, PanelRightClose, X } from 'lucide-react'
 import Button from './Button.jsx'
 import styles from './ui.module.css'
 
-export default function SidePanel({ title, side = 'left', docked, open, onClose, children, collapsed = false, onToggle, width = 280, onWidthChange, minWidth = 210, maxWidth = 440 }) {
+export default function SidePanel({ title, side = 'left', docked, open, onClose, children, collapsed = false, onToggle, width = 280, onWidthChange, minWidth = 210, maxWidth = 440, className = '' }) {
   const [viewportWidth, setViewportWidth] = useState(() => typeof window === 'undefined' ? 1280 : window.innerWidth)
   useEffect(() => {
     const onResize = () => setViewportWidth(window.innerWidth)
@@ -25,7 +25,7 @@ export default function SidePanel({ title, side = 'left', docked, open, onClose,
   return (
     <>
       {!docked && <button type="button" className={styles.backdrop} aria-label={`Cerrar panel ${title}`} onClick={onClose} />}
-      <aside className={[styles.panel, sideClass, docked ? '' : styles.drawer, docked && collapsed ? styles.panelCollapsed : ''].join(' ')} style={{ '--df-panel-width': `${boundedWidth}px`, ...(docked ? { width: collapsed ? 0 : boundedWidth, flexBasis: collapsed ? 0 : boundedWidth } : {}) }} aria-label={title} aria-hidden={docked && collapsed} inert={docked && collapsed}>
+      <aside className={[styles.panel, sideClass, docked ? '' : styles.drawer, docked && collapsed ? styles.panelCollapsed : '', className].filter(Boolean).join(' ')} style={{ '--df-panel-width': `${boundedWidth}px`, ...(docked ? { width: collapsed ? 0 : boundedWidth, flexBasis: collapsed ? 0 : boundedWidth } : {}) }} aria-label={title} aria-hidden={docked && collapsed} inert={docked && collapsed ? '' : undefined}>
         <div className={styles.panelHeader}>
           <div className={styles.panelHeaderContent}>
             <h2 className={styles.panelTitle}>{title}</h2>

@@ -27,6 +27,7 @@
     "@uiw/react-codemirror": "^4.25.12",
     "antd": "^5.26.2",
     "dayjs": "^1.11.13",
+    "esptool-js": "^0.7.1",
     "exceljs": "^4.4.0",
     "jspdf": "^4.2.1",
     "lucide-react": "^1.70.0",

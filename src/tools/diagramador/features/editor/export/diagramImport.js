@@ -7,6 +7,7 @@ import { getPort, isValidConnection } from '@diagramador/core/model/ports.js'
 import { CATEGORIES } from '@diagramador/shapes/categories.js'
 import { ICONS } from '@diagramador/shapes/icons.js'
 import { listPalettes } from '@diagramador/shapes/registry.js'
+import { canonicalDiagramNodeType } from '../../../../../model/diagramCompatibility.js'
 
 const ID_RX = /^[A-Za-z0-9_-]{1,80}$/
 const SI = new Set(['si', 'sí', 'true', '1', 'x', 'yes'])
@@ -18,7 +19,7 @@ function resolverTipo(valor, figura) {
   const tipos = listPalettes().flatMap((p) => p.shapes)
   const buscar = (t) => {
     const texto = String(t ?? '').trim().toLowerCase()
-    return texto ? tipos.find((s) => s.type.toLowerCase() === texto || s.name.toLowerCase() === texto) : null
+      return texto ? tipos.find((s) => s.type.toLowerCase() === canonicalDiagramNodeType(texto).toLowerCase() || s.type.toLowerCase() === texto || s.name.toLowerCase() === texto) : null
   }
   return buscar(valor) || buscar(figura)
 }

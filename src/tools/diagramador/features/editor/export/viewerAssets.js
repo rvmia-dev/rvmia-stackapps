@@ -4,7 +4,7 @@
 export const VIEWER_CSS = `
 *,*::before,*::after{box-sizing:border-box}
 html,body{height:100%;margin:0}
-body{background:var(--df-color-canvas,#1b1b1f);color:var(--df-color-text,#f2f2f5);font-family:var(--df-font-family,system-ui,sans-serif);font-size:14px;overflow:hidden}
+body{background:var(--df-color-canvas,#1b1b1f);color:var(--df-color-text,#f2f2f5);font-family:var(--df-font-family,"Google Sans Flex","Google Sans",Roboto,Arial,sans-serif);font-size:14px;overflow:hidden}
 .v-shell{display:grid;grid-template-rows:auto 1fr;height:100dvh}
 .v-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left));background:var(--df-color-panel,#202024);border-bottom:1px solid var(--df-color-panel-border,#34343b)}
 .v-title{margin:0;font-size:15px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -145,3 +145,4 @@ export const VIEWER_JS = `
   });
 })();
 `
+

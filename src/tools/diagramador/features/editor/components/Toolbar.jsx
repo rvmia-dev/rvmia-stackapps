@@ -1,13 +1,13 @@
 // A05 → IE/A01: barra de acciones del encabezado. En tablet/móvil incluye los botones de paneles.
 // IE/A01 agrega `extra` (menús Exportar / Importar) antes de los botones de paneles; el resto no cambia.
-import { AlignHorizontalDistributeCenter, AlignStartHorizontal, AlignStartVertical, ClipboardPaste, Copy, Group, Maximize2, Minimize2, PanelLeft, Redo2, SlidersHorizontal, Trash2, Ungroup, Undo2 } from 'lucide-react'
+import { AlignHorizontalDistributeCenter, AlignStartHorizontal, AlignStartVertical, ClipboardPaste, Copy, Group, Maximize2, Minimize2, PanelLeft, Redo2, SlidersHorizontal, Sparkles, Trash2, Ungroup, Undo2 } from 'lucide-react'
 import Button from '@diagramador/ui/Button.jsx'
 import AppSettings from './AppSettings.jsx'
 import styles from '../editor.module.css'
 
 export default function Toolbar({
-  canUndo, canRedo, hasSelection, canCopy, canPaste, canGroup, canUngroup, canAlign, canDistribute, showPanelToggles, paletteOpen, inspectorOpen, focusMode,
-  onUndo, onRedo, onDelete, onCopy, onPaste, onGroup, onUngroup, onAlignLeft, onAlignTop, onDistribute, onTogglePalette, onToggleInspector, onToggleFocus, appSettings, extra = null,
+  canUndo, canRedo, hasSelection, canCopy, canPaste, canGroup, canUngroup, canAlign, canDistribute, canBeautify, showPanelToggles, paletteOpen, inspectorOpen, focusMode,
+  onUndo, onRedo, onDelete, onCopy, onPaste, onGroup, onUngroup, onAlignLeft, onAlignTop, onDistribute, onBeautify, onTogglePalette, onToggleInspector, onToggleFocus, appSettings, extra = null,
 }) {
   return (
     <div className={styles.toolbar} role="toolbar" aria-label="Acciones del editor">
@@ -25,6 +25,7 @@ export default function Toolbar({
       <Button icon={AlignStartHorizontal} label="Alinear a la izquierda" variant="ghost" disabled={!canAlign} onClick={onAlignLeft} />
       <Button icon={AlignStartVertical} label="Alinear arriba" variant="ghost" disabled={!canAlign} onClick={onAlignTop} />
       <Button icon={AlignHorizontalDistributeCenter} label="Distribuir horizontalmente" variant="ghost" disabled={!canDistribute} onClick={onDistribute} />
+      <Button icon={Sparkles} label="Beautify · ordenar nodos y conexiones" variant="ghost" disabled={!canBeautify} onClick={onBeautify} />
       {extra && <span className={styles.separator} aria-hidden="true" />}
       {extra}
       {showPanelToggles && (

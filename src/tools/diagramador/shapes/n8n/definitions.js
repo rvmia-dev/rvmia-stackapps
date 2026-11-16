@@ -80,14 +80,16 @@ export const N8N_SHAPES = [
 ]
 
 // IE/A02: figuras geométricas específicas para importar el flujo histórico de RVMIA.
-export const JAGSAS_PALETTE = { id: 'RVMIA', name: 'Flujo RVMIA' }
+export const RVMIA_PALETTE = { id: 'RVMIA', name: 'Flujo RVMIA' }
 const BASIC_PORTS = [IN, IN_TOP, OUT, OUT_BOTTOM]
-export const JAGSAS_SHAPES = [
+export const RVMIA_SHAPES = [
   { type: 'RVMIA.circle', name: 'Actividad circular RVMIA', variant: 'circle', size: { width: 112, height: 112 }, ports: BASIC_PORTS, defaults: { label: 'Actividad', subtitle: '', icon: 'workflow', category: 'neutral', description: '' }, fields: BASE_FIELDS },
   { type: 'RVMIA.card', name: 'Tarjeta RVMIA', variant: 'square', size: { width: 240, height: 130 }, ports: BASIC_PORTS, defaults: { label: 'Proceso', subtitle: '', icon: 'settings', category: 'integration', description: '' }, fields: BASE_FIELDS },
   { type: 'RVMIA.lane', name: 'Bandeja RVMIA', variant: 'parallelogram', size: { width: 250, height: 60 }, ports: BASIC_PORTS, defaults: { label: 'Bandeja', subtitle: '', icon: 'table', category: 'neutral', description: '' }, fields: BASE_FIELDS },
   { type: 'RVMIA.pill', name: 'Acción terminal RVMIA', variant: 'pill', size: { width: 220, height: 56 }, ports: BASIC_PORTS, defaults: { label: 'Acción', subtitle: '', icon: 'check', category: 'neutral', description: '' }, fields: BASE_FIELDS },
   { type: 'RVMIA.note', name: 'Nota RVMIA', variant: 'wide', size: { width: 240, height: 112 }, ports: BASIC_PORTS, defaults: { label: 'Nota', subtitle: '', icon: 'file', category: 'neutral', description: '' }, fields: BASE_FIELDS },
 ]
+
+
 
 

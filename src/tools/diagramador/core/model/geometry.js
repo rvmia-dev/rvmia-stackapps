@@ -113,25 +113,116 @@ export function bezierPath(from, to, curveOffsets = []) {
 }
 
 /** Ruta de conexión editable: curva, recta, codo horizontal u ortogonal escalonada. */
-export function connectionPath(from, to, { route = 'bezier', curveOffsets = [] } = {}) {
+export function connectionPath(from, to, { route = 'bezier', curveOffsets = [], waypoints: rawWaypoints = [], routeVertices: rawRouteVertices = [] } = {}) {
+  const waypoints = Array.isArray(rawWaypoints)
+    ? rawWaypoints.filter((point) => Number.isFinite(Number(point?.x)) && Number.isFinite(Number(point?.y)))
+    : []
+  const routeVertices = Array.isArray(rawRouteVertices)
+    ? rawRouteVertices.filter((point) => Number.isFinite(Number(point?.x)) && Number.isFinite(Number(point?.y)))
+    : []
+  if (routeVertices.length) {
+    const routePoints = [from, ...routeVertices, to]
+    const editPoints = routePoints.slice(1).map((point, index) => ({
+      index,
+      point: { x: (routePoints[index].x + point.x) / 2, y: (routePoints[index].y + point.y) / 2 },
+    })).filter(({ index }) => Math.hypot(routePoints[index].x - routePoints[index + 1].x, routePoints[index].y - routePoints[index + 1].y) > 0.01)
+    const d = routePoints.slice(1).reduce((path, point) => `${path} L ${point.x} ${point.y}`, `M ${from.x} ${from.y}`)
+    const middle = routePoints[Math.floor(routePoints.length / 2)]
+    return { d, mid: { x: middle.x, y: middle.y }, routePoints, editPoints }
+  }
+  if (waypoints.length) {
+    const points = [from, ...waypoints, to]
+    const editPoints = []
+    let d = `M ${from.x} ${from.y}`
+    if (route === 'bezier') {
+      points.slice(1).forEach((point, index) => {
+        const previous = points[index]
+        const before = points[Math.max(0, index - 1)]
+        const after = points[Math.min(points.length - 1, index + 2)]
+        const c1 = { x: previous.x + (point.x - before.x) / 6, y: previous.y + (point.y - before.y) / 6 }
+        const c2 = { x: point.x - (after.x - previous.x) / 6, y: point.y - (after.y - previous.y) / 6 }
+        d += ` C ${c1.x} ${c1.y}, ${c2.x} ${c2.y}, ${point.x} ${point.y}`
+        editPoints.push({
+          index,
+          point: {
+            x: (previous.x + 3 * c1.x + 3 * c2.x + point.x) / 8,
+            y: (previous.y + 3 * c1.y + 3 * c2.y + point.y) / 8,
+          },
+        })
+      })
+    } else if (route === 'orthogonal' || route === 'step') {
+      const routePoints = [from]
+      points.slice(1).forEach((point, index) => {
+        const previous = points[index]
+        const elbow = route === 'orthogonal' ? { x: point.x, y: previous.y } : { x: previous.x, y: point.y }
+        const candidates = [elbow, point]
+        for (const candidate of candidates) {
+          const previousRoutePoint = routePoints[routePoints.length - 1]
+          if (Math.hypot(previousRoutePoint.x - candidate.x, previousRoutePoint.y - candidate.y) <= 0.01) continue
+          editPoints.push({ index: routePoints.length - 1, point: { x: (previousRoutePoint.x + candidate.x) / 2, y: (previousRoutePoint.y + candidate.y) / 2 } })
+          routePoints.push(candidate)
+        }
+        if (route === 'orthogonal') d += ` H ${point.x} V ${point.y}`
+        else d += ` V ${point.y} H ${point.x}`
+      })
+      const middle = points[Math.floor(points.length / 2)]
+      return { d, mid: { x: middle.x, y: middle.y }, waypoints, routePoints, editPoints }
+    } else {
+      points.slice(1).forEach((point, index) => {
+        const previous = points[index]
+        d += ` L ${point.x} ${point.y}`
+        editPoints.push({ index, point: { x: (previous.x + point.x) / 2, y: (previous.y + point.y) / 2 } })
+      })
+    }
+    const middle = points[Math.floor(points.length / 2)]
+    return { d, mid: { x: middle.x, y: middle.y }, waypoints, routePoints: points, editPoints }
+  }
   if (route === 'straight') {
-    return { d: `M ${from.x} ${from.y} L ${to.x} ${to.y}`, mid: { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 } }
+    const mid = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 }
+    return { d: `M ${from.x} ${from.y} L ${to.x} ${to.y}`, mid, routePoints: [from, to], editPoints: [{ index: 0, point: mid }] }
   }
   if (route === 'orthogonal') {
     const elbowX = (from.x + to.x) / 2
+    const mid = { x: elbowX, y: (from.y + to.y) / 2 }
+    const routePoints = [from, { x: elbowX, y: from.y }, { x: elbowX, y: to.y }, to]
     return {
       d: `M ${from.x} ${from.y} H ${elbowX} V ${to.y} H ${to.x}`,
-      mid: { x: elbowX, y: (from.y + to.y) / 2 },
+      mid,
+      routePoints,
+      editPoints: routePoints.slice(1).map((point, index) => ({ index, point: { x: (routePoints[index].x + point.x) / 2, y: (routePoints[index].y + point.y) / 2 } })).filter(({ index }) => Math.hypot(routePoints[index].x - routePoints[index + 1].x, routePoints[index].y - routePoints[index + 1].y) > 0.01),
     }
   }
   if (route === 'step') {
     const elbowY = (from.y + to.y) / 2
+    const mid = { x: (from.x + to.x) / 2, y: elbowY }
+    const routePoints = [from, { x: from.x, y: elbowY }, { x: to.x, y: elbowY }, to]
     return {
       d: `M ${from.x} ${from.y} V ${elbowY} H ${to.x} V ${to.y}`,
-      mid: { x: (from.x + to.x) / 2, y: elbowY },
+      mid,
+      routePoints,
+      editPoints: routePoints.slice(1).map((point, index) => ({ index, point: { x: (routePoints[index].x + point.x) / 2, y: (routePoints[index].y + point.y) / 2 } })).filter(({ index }) => Math.hypot(routePoints[index].x - routePoints[index + 1].x, routePoints[index].y - routePoints[index + 1].y) > 0.01),
     }
   }
-  return bezierPath(from, to, curveOffsets)
+  const curve = bezierPath(from, to, curveOffsets)
+  return { ...curve, routePoints: [from, to], editPoints: [{ index: 0, point: curve.mid }] }
+}
+
+/** Elimina un vértice intermedio conservando siempre el trayecto entre ambos extremos. */
+export function removeRouteVertex(from, to, routeVertices, vertexIndex, route = 'bezier') {
+  if (!Array.isArray(routeVertices) || !Number.isInteger(vertexIndex) || !routeVertices[vertexIndex]) return routeVertices || []
+  const remaining = routeVertices.filter((_, index) => index !== vertexIndex)
+  if (route !== 'orthogonal' && route !== 'step') return remaining
+
+  const anchors = [from, ...remaining, to]
+  const routed = [from]
+  for (const point of anchors.slice(1)) {
+    const previous = routed[routed.length - 1]
+    const elbow = route === 'orthogonal' ? { x: point.x, y: previous.y } : { x: previous.x, y: point.y }
+    if (Math.hypot(previous.x - elbow.x, previous.y - elbow.y) > 0.01) routed.push(elbow)
+    const last = routed[routed.length - 1]
+    if (Math.hypot(last.x - point.x, last.y - point.y) > 0.01) routed.push(point)
+  }
+  return routed.slice(1, -1)
 }
 
 export const distance = (a, b) => Math.hypot((a?.x || 0) - (b?.x || 0), (a?.y || 0) - (b?.y || 0))

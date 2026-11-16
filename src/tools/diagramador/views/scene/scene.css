@@ -2,14 +2,14 @@
    HTML (A08) incluye este mismo archivo para que el resultado sea idéntico al editor. */
 
 .df-scene text {
-  font-family: var(--df-font-family, system-ui, sans-serif);
+  font-family: var(--df-font-family, "Google Sans Flex", "Google Sans", Roboto, Arial, sans-serif);
   user-select: none;
   -webkit-user-select: none;
 }
 
 .df-drawings { pointer-events: none; }
 .df-groups { pointer-events: none; }
-.df-groups rect { fill: #a47bff08; stroke: #a47bff9c; stroke-width: 1.25; stroke-dasharray: 5 4; }
+.df-groups rect { fill: #67955a14; stroke: #67955a9c; stroke-width: 1.25; stroke-dasharray: 5 4; }
 .df-groups text { fill: #c2adff; font-size: 9px; font-weight: 700; letter-spacing: .08em; }
 
 .df-node {
@@ -113,8 +113,9 @@
   fill: none;
   stroke: transparent;
   stroke-width: 14;
-  cursor: pointer;
+  cursor: grab;
 }
+.df-edge--selected .df-edge__hit:active { cursor: grabbing; }
 
 .df-edge:hover .df-edge__line {
   stroke: #ffffff;
@@ -127,14 +128,17 @@
 
 .df-edge-handles-layer { pointer-events: none; }
 .df-edge-handles { pointer-events: none; }
-.df-edge-handles__guide { fill: none; stroke: #4a8cff; stroke-width: 1; stroke-dasharray: 3 3; opacity: .72; }
-.df-edge-handles__control,
-.df-edge-handles__anchor { pointer-events: all; cursor: grab; stroke-width: 2; filter: drop-shadow(0 1px 3px #0009); }
-.df-edge-handles__control { fill: #172b4d; stroke: #71b7ff; }
-.df-edge-handles__control:hover { fill: #4a8cff; r: 9; }
-.df-edge-handles__anchor { fill: #182329; stroke: #50d8bd; }
-.df-edge-handles__anchor--target { stroke: #ffbd69; }
-.df-edge-handles__anchor:hover { fill: #263c46; r: 10; }
+.df-edge-handles__waypoint {
+  pointer-events: all;
+  cursor: grab;
+  fill: #202024;
+  stroke: #2ec4a6;
+  stroke-width: 1.5;
+  filter: drop-shadow(0 1px 2px #0009);
+  transition: r 100ms ease, fill 100ms ease;
+}
+.df-edge-handles__waypoint:hover { fill: #2ec4a6; r: 4; }
+.df-edge-handles__waypoint:active { cursor: grabbing; }
 
 .df-edge__label-bg {
   fill: var(--df-color-canvas, #1b1b1f);
@@ -162,3 +166,10 @@
 .df-node--ellipse-dashed .df-node__body { stroke-dasharray: 5 4; }
 .df-node--duct .df-node__body { fill: color-mix(in srgb, var(--df-color-node, #2a2a30) 84%, #39b9c9); }
 .df-node--entity .df-node__body, .df-node--weak-entity .df-node__body { fill: color-mix(in srgb, var(--df-color-node, #2a2a30) 88%, #fb923c); }
+
+
+
+.df-edge-handles__bezier-guides line { stroke: #8292a6; stroke-width: 1; stroke-dasharray: 3 3; opacity: .65; pointer-events: none; }
+.df-edge-handles__bezier { pointer-events: all; cursor: grab; fill: #4a8cff; stroke: #eaf3ff; stroke-width: 1.25; filter: drop-shadow(0 1px 2px #0009); }
+.df-edge-handles__bezier:hover { r: 4; fill: #76aaff; }
+.df-edge-handles__bezier:active { cursor: grabbing; }

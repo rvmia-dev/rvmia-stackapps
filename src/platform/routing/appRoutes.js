@@ -2,6 +2,8 @@ export const APP_ROUTES = Object.freeze({
   home: "/",
   flows: "/apps/sw-flows-desing",
   views: "/apps/sw-views-desing",
+  drafting: "/apps/dibujo-tecnico-2d",
+  industrial: "/apps/diseno-industrial",
 });
 
 export function normalizePath(pathname) {

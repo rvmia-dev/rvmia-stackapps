@@ -40,10 +40,13 @@ export function toHtml(frames, title = "Vista", sourceProject = null) {
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@100..1000&display=swap" rel="stylesheet" />
 <title>${title}</title>
 ${styles}
 <style>
-  body { margin: 0; background: #f5f5f5; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; background: #f5f5f5; font-family: "Google Sans Flex", "Google Sans", Roboto, Arial, sans-serif; }
   .vd-page { max-width: 1280px; margin: 0 auto; }
   .vd-index { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
   .vd-index a { padding: 4px 12px; background: #fff; border: 1px solid #d9d9d9; border-radius: 16px; color: #1677ff; text-decoration: none; }
@@ -60,3 +63,5 @@ ${styles}
 </body>
 </html>`;
 }
+
+

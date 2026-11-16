@@ -1,12 +1,17 @@
-.shell { width: 100%; height: 100vh; height: 100dvh; min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; background: #f3f6fb; color: #15233b; }
-.header { min-width: 0; min-height: 54px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left)); background: #102b52; border-bottom: 1px solid #264a78; }
-.brand { color: #fff !important; font-size: 16px; font-weight: 700; }
+.shell { width: 100%; height: 100vh; height: 100dvh; min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; background: #f4f7f9; color: #1e293b; }
+.header { min-width: 0; min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px max(14px, env(safe-area-inset-right)) 8px max(14px, env(safe-area-inset-left)); background: #050915; border-bottom: 1px solid #354659; }
+.brand { min-width: 148px; min-height: 46px; padding: 4px 10px !important; border: 1px solid transparent !important; border-radius: 9px !important; background: transparent !important; box-shadow: none !important; }
+.brand:hover, .brand:focus-visible { background: rgb(255 255 255 / 6%) !important; }
+.logo { display: block; width: 136px; height: auto; object-fit: contain; }
 .navigation { min-width: 0; justify-content: flex-end; flex-wrap: wrap; }
-.navigation button { color: #dbeafe; }
+.navigation button { color: #e2e8f0; }
+.navigation :global(.ant-btn-primary) { border-color: #67955a; background: #67955a; color: #08120b; box-shadow: none; font-weight: 600; }
+.navigation :global(.ant-btn-primary:hover) { border-color: #7bab6d !important; background: #7bab6d !important; color: #08120b !important; }
 .content { flex: 1 1 auto; min-width: 0; min-height: 0; overflow: auto; overscroll-behavior: contain; }
 @media (max-width: 560px) {
-  .header { align-items: stretch; flex-direction: column; gap: 4px; min-height: 0; padding-top: max(6px, env(safe-area-inset-top)); padding-bottom: 6px; }
-  .brand { align-self: flex-start; min-height: 32px; }
+  .header { align-items: stretch; flex-direction: column; gap: 6px; min-height: 0; padding-top: max(8px, env(safe-area-inset-top)); padding-bottom: 8px; }
+  .brand { align-self: flex-start; min-height: 40px; }
+  .logo { width: 120px; }
   .navigation { width: 100%; justify-content: flex-start; gap: 4px !important; }
-  .navigation button { min-height: 36px; padding-inline: 8px; font-size: 11px; }
+  .navigation button { min-height: 36px; padding-inline: 8px; font-size: 12px; }
 }

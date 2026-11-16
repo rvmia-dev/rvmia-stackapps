@@ -1,7 +1,8 @@
 // IE/A03: persistencia de archivo local del diagrama; autosave no abre diálogos.
 import { sanitizeDiagram } from '@diagramador/core/model/diagram.js'
 import { nombreArchivo, textoABlob } from '@diagramador/core/services/export/download.js'
-import { projectToDiagram, STACK_INTERCHANGE_FORMAT } from '../../../../../services/viewDiagramAdapter.js'
+import { isStackInterchange, LEGACY_DESIGNER_FILE_FORMAT, projectToDiagram } from '../../../../../services/viewDiagramAdapter.js'
+import { migrateDiagramNodeTypes } from '../../../../../model/diagramCompatibility.js'
 
 const FORMAT = 'RVMIA-stack-apps'
 const LEGACY_FORMAT = 'sw-flows-desing-diagram'
@@ -129,7 +130,7 @@ export function loadLocalDiagram() {
     const text = localStorage.getItem(LOCAL_DIAGRAM_KEY)
     if (!text) return null
     const saved = JSON.parse(text)
-    if (saved?.format === FORMAT && saved?.version === 1 && saved?.diagram) return sanitizeDiagram(saved.diagram)
+    if (saved?.format === FORMAT && saved?.version === 1 && saved?.diagram) return sanitizeDiagram(migrateDiagramNodeTypes(saved.diagram))
     return diagramaDesdeJson(text)
   } catch (error) {
     console.error('[DIAGRAMA › COPIA LOCAL] No se pudo recuperar el proyecto:', error)
@@ -160,15 +161,15 @@ export function diagramaDesdeJson(text) {
   let rawDiagram = null
   if ([FORMAT, LEGACY_FORMAT].includes(data?.format) && data?.version === 1 && data?.diagram) {
     rawDiagram = data.diagram
-  } else if (data?.format === 'RVMIA-disenador-vistas' && data?.version === 2 && Array.isArray(data?.project?.frames)) {
+  } else if ([LEGACY_DESIGNER_FILE_FORMAT, 'RVMIA-disenador-vistas'].includes(data?.format) && data?.version === 2 && Array.isArray(data?.project?.frames)) {
     rawDiagram = projectToDiagram(data.project)
-  } else if (data?.format === STACK_INTERCHANGE_FORMAT && data?.version === 1 && data?.diagram) {
+  } else if (isStackInterchange(data) && data?.diagram) {
     rawDiagram = data.diagram
   } else if (Array.isArray(data?.frames)) {
     rawDiagram = projectToDiagram(data)
   }
   if (!rawDiagram) throw new Error('El JSON no corresponde a un diagrama ni a un proyecto de vistas compatible.')
-  const diagram = sanitizeDiagram(rawDiagram)
+  const diagram = sanitizeDiagram(migrateDiagramNodeTypes(rawDiagram))
   if (!diagram.nodes.length) throw new Error('El JSON no contiene pantallas o nodos válidos para importar.')
   return diagram
 }

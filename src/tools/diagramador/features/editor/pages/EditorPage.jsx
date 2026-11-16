@@ -11,6 +11,7 @@ import { useMediaQuery } from '@diagramador/core/controllers/useMediaQuery.js'
 import { useViewport } from '@diagramador/core/controllers/useViewport.js'
 import { createEdge, createNode } from '@diagramador/core/model/diagram.js'
 import { createId } from '@diagramador/core/model/id.js'
+import { calculateAutoLayout } from '@diagramador/core/model/autoLayout.js'
 import { snap } from '@diagramador/core/model/geometry.js'
 import { diagramBounds } from '@diagramador/core/model/operations.js'
 import { nodeRect } from '@diagramador/core/model/ports.js'
@@ -170,6 +171,41 @@ export default function EditorPage() {
     dispatch(actions.moveNodes(positions, false))
     return true
   }, [diagram.nodes, dispatch, state.selection.nodes])
+
+  const beautifyDiagram = useCallback(() => {
+    try {
+      if (diagram.nodes.length < 2) return false
+      const { positions, edgeData } = calculateAutoLayout(diagram)
+      const changedPositions = diagram.nodes.some((node) => {
+        const position = positions[node.id]
+        return position && (Math.abs(position.x - node.position.x) > 0.5 || Math.abs(position.y - node.position.y) > 0.5)
+      })
+      const changedEdges = diagram.edges.filter((edge) => {
+        const next = edgeData[edge.id]
+        if (!next) return false
+        return ['route', 'waypoints', 'curveOffsets', 'routeVertices'].some((key) => (
+          JSON.stringify(edge.data?.[key] ?? null) !== JSON.stringify(next[key] ?? null)
+        ))
+      })
+      if (!changedPositions && !changedEdges.length) return false
+
+      const laidOutNodes = diagram.nodes.map((node) => ({ ...node, position: positions[node.id] || node.position }))
+      dispatch(actions.checkpoint())
+      if (changedPositions) dispatch(actions.moveNodes(positions, true))
+      changedEdges.forEach((edge) => dispatch(actions.updateEdgeData(edge.id, edgeData[edge.id], true)))
+      const bounds = diagramBounds({ ...diagram, nodes: laidOutNodes })
+      const routePoints = changedEdges.flatMap((edge) => edgeData[edge.id]?.routeVertices || [])
+      if (bounds && routePoints.length) {
+        const routeBottom = Math.max(...routePoints.map((point) => point.y)) + 48
+        bounds.height = Math.max(bounds.height, routeBottom - bounds.y)
+      }
+      if (bounds) vp.fitTo(bounds)
+      return true
+    } catch (error) {
+      console.error('[EDITOR › BEAUTIFY] No se pudo ordenar el diagrama:', error)
+      return false
+    }
+  }, [diagram, dispatch, vp])
 
   useKeyboardShortcuts({ dispatch, onFit: fitView, onCopy: copySelection, onPaste: pasteSelection, onGroup: groupSelection, onUngroup: ungroupSelection })
 
@@ -357,6 +393,7 @@ export default function EditorPage() {
       canUngroup={diagram.nodes.some((node) => state.selection.nodes.includes(node.id) && node.data?.groupId)}
       canAlign={state.selection.nodes.length >= 2}
       canDistribute={state.selection.nodes.length >= 3}
+      canBeautify={diagram.nodes.length >= 2}
       showPanelToggles
       paletteOpen={isDesktop ? paletteVisible && !focusMode : mobilePanel === 'palette'}
       inspectorOpen={isDesktop ? inspectorVisible && !focusMode : mobilePanel === 'inspector'}
@@ -372,6 +409,7 @@ export default function EditorPage() {
       onAlignLeft={() => alignSelection('x')}
       onAlignTop={() => alignSelection('y')}
       onDistribute={distributeSelection}
+      onBeautify={beautifyDiagram}
       appSettings={{ snapToGrid, setSnapToGrid, showGrid, setShowGrid, gridSize, setGridSize, canvasTheme, setCanvasTheme }}
       onTogglePalette={() => {
         if (isDesktop) setPaletteVisible((visible) => !visible)

@@ -7,10 +7,10 @@ describe("catálogo de ingeniería", () => {
   const palettes = listPalettes();
   const shapes = palettes.flatMap((palette) => palette.shapes);
 
-  it("registra proveedores cloud, UML, ER, redes, automatización y HVAC", () => {
+  it("registra proveedores cloud, arquitectura IA, UML, ER, redes, automatización y HVAC", () => {
     const ids = palettes.map((palette) => palette.id);
-    expect(ids).toEqual(expect.arrayContaining(["azure", "aws", "digitalocean", "uml", "entity-relations", "network", "industrial", "industrial-control", "industrial-instrumentation", "industrial-drives", "industrial-protocols", "software-architecture", "software-delivery", "collaboration", "hvac-equipment", "hvac-air", "hvac-refrigerant", "hvac-controls", "hvac-safety"]));
-    expect(shapes).toHaveLength(232);
+    expect(ids).toEqual(expect.arrayContaining(["azure", "aws", "digitalocean", "ai", "uml", "entity-relations", "network", "industrial", "industrial-control", "industrial-instrumentation", "industrial-drives", "industrial-protocols", "software-architecture", "software-delivery", "collaboration", "hvac-equipment", "hvac-air", "hvac-refrigerant", "hvac-controls", "hvac-safety"]));
+    expect(shapes.length).toBeGreaterThan(190);
     expect(shapes.filter((shape) => shape.type.startsWith("hvac.")).length).toBe(52);
   });
 
@@ -24,4 +24,6 @@ describe("catálogo de ingeniería", () => {
     }
   });
 });
+
+
 

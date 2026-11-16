@@ -58,7 +58,7 @@ function NodeView({ node, shape, selected, connectedPorts, readOnly, onTextChang
         <Body variant={shape.variant} w={w} h={h} />
         {node.type === 'forms.image' && data.imageData && <image href={data.imageData} x="8" y="8" width={w - 16} height={h - 16} preserveAspectRatio="xMidYMid meet" />}
         {node.type === 'forms.text-block' && !readOnly && <foreignObject x="10" y="10" width={w - 20} height={h - 20}>
-          <textarea xmlns="http://www.w3.org/1999/xhtml" aria-label="Escribir texto en el lienzo" placeholder="Escribe aquí…" value={data.textContent || ''} onFocus={onTextFocus} onChange={(event) => onTextChange?.(node.id, event.target.value)} onPointerDown={(event) => event.stopPropagation()} onClick={(event) => event.stopPropagation()} style={{ width: '100%', height: '100%', boxSizing: 'border-box', padding: 4, border: 0, outline: 0, resize: 'none', overflow: 'hidden', background: 'transparent', color: data.textColor || '#e4e4ea', font: `${{ regular: 400, medium: 500, bold: 700 }[data.fontWeight] || 400} ${{ small: 12, body: 14, large: 18, title: 22 }[data.fontSize] || 14}px system-ui,sans-serif`, textAlign: data.textAlign || 'left', lineHeight: 1.35 }} />
+          <textarea xmlns="http://www.w3.org/1999/xhtml" aria-label="Escribir texto en el lienzo" placeholder="Escribe aquí…" value={data.textContent || ''} onFocus={onTextFocus} onChange={(event) => onTextChange?.(node.id, event.target.value)} onPointerDown={(event) => event.stopPropagation()} onClick={(event) => event.stopPropagation()} style={{ width: '100%', height: '100%', boxSizing: 'border-box', padding: 4, border: 0, outline: 0, resize: 'none', overflow: 'hidden', background: 'transparent', color: data.textColor || '#e4e4ea', font: `${{ regular: 400, medium: 500, bold: 700 }[data.fontWeight] || 400} ${{ small: 12, body: 14, large: 18, title: 22 }[data.fontSize] || 14}px "Google Sans Flex", "Google Sans", Roboto, Arial, sans-serif`, textAlign: data.textAlign || 'left', lineHeight: 1.35 }} />
         </foreignObject>}
         {node.type === 'forms.text-block' && readOnly && <text x="14" y="30" fill={data.textColor || '#e4e4ea'} fontSize="14">{String(data.textContent || '').slice(0, 60)}</text>}
         {!['actor', 'forms.image', 'forms.text-block'].includes(node.type) && shape.variant !== 'actor' && createElement(getIcon(data.icon), {
@@ -99,3 +99,4 @@ function NodeView({ node, shape, selected, connectedPorts, readOnly, onTextChang
 }
 
 export default memo(NodeView)
+

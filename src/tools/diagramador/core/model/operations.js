@@ -51,14 +51,14 @@ export function createConnectedNode(diagram, nodeId, portId) {
   }
   const origin = portPosition(source, port)
   const isAux = (port.role || 'main') !== 'main'
-  const type = isAux ? 'n8n.tool' : 'n8n.action'
+  const type = isAux ? 'ai.tool' : 'n8n.action'
   const size = isAux ? NODE_SIZE.sub : NODE_SIZE.standard
   const position = isAux
     ? { x: snap(origin.x - size.width / 2, GRID.size / 2), y: snap(origin.y + NODE_SIZE.minSpacing - 20, GRID.size) }
     : { x: snap(origin.x + NODE_SIZE.minSpacing, GRID.size), y: snap(origin.y - size.height / 2, GRID.size) }
   const node = createNode(type, position)
   if (!node) return null
-  const targetPort = isAux ? 'aux' : 'in'
-  const edge = createEdge({ source: source.id, sourcePort: port.id, target: node.id, targetPort, role: port.role || 'main' })
+  const edge = createEdge({ source: source.id, sourcePort: port.id, target: node.id, targetPort: isAux ? 'aux' : 'in', role: port.role || 'main' })
   return { node, edge }
 }
+

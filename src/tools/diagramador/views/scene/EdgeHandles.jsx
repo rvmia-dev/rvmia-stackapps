@@ -1,17 +1,55 @@
 import { bezierPath } from '@diagramador/core/model/geometry.js'
 
-export default function EdgeHandles({ edge, from, to }) {
-  const { c1, c2 } = bezierPath(from, to, edge.data?.curveOffsets)
-  const editableCurve = !edge.data?.route || edge.data.route === 'bezier'
+export default function EdgeHandles({ edge, from, to, onDoubleClick }) {
+  // Los vértices guardados sustituyen a los waypoints para no dibujar controles duplicados.
+  const points = Array.isArray(edge.data?.routeVertices) && edge.data.routeVertices.length
+    ? edge.data.routeVertices.map((point, index) => ({ ...point, kind: 'route', index }))
+    : (edge.data?.waypoints || []).map((point, index) => ({ ...point, kind: 'waypoint', index }))
+  const hasExplicitPath = points.length > 0
+  const isBezier = (edge.data?.route || 'bezier') === 'bezier' && !hasExplicitPath
+  const curve = isBezier ? bezierPath(from, to, edge.data?.curveOffsets) : null
+  const bezierHandles = curve ? [curve.c1, curve.c2] : []
+
   return (
-    <g className="df-edge-handles" aria-label="Controles de la conexión">
-      {editableCurve && <path className="df-edge-handles__guide" d={`M ${from.x} ${from.y} L ${c1.x} ${c1.y} M ${to.x} ${to.y} L ${c2.x} ${c2.y}`} />}
-      <circle className="df-edge-handles__anchor df-edge-handles__anchor--source" cx={from.x} cy={from.y} r="8" data-edge-id={edge.id} data-edge-endpoint="source" aria-label="Mover conexión desde el puerto de salida" />
-      <circle className="df-edge-handles__anchor df-edge-handles__anchor--target" cx={to.x} cy={to.y} r="8" data-edge-id={edge.id} data-edge-endpoint="target" aria-label="Mover conexión al puerto de entrada" />
-      {editableCurve && <>
-        <circle className="df-edge-handles__control" cx={c1.x} cy={c1.y} r="7" data-edge-id={edge.id} data-edge-control="0" aria-label="Ajustar curva desde origen" />
-        <circle className="df-edge-handles__control" cx={c2.x} cy={c2.y} r="7" data-edge-id={edge.id} data-edge-control="1" aria-label="Ajustar curva hacia destino" />
-      </>}
+    <g className="df-edge-handles" aria-label="Puntos de edición de la conexión">
+      {bezierHandles.length === 2 && (
+        <g className="df-edge-handles__bezier-guides" aria-hidden="true">
+          <line x1={from.x} y1={from.y} x2={curve.c1.x} y2={curve.c1.y} />
+          <line x1={to.x} y1={to.y} x2={curve.c2.x} y2={curve.c2.y} />
+        </g>
+      )}
+      {bezierHandles.map((point, index) => (
+        <circle
+          key={`bezier-${index}`}
+          className="df-edge-handles__bezier"
+          cx={point.x}
+          cy={point.y}
+          r="3"
+          data-edge-id={edge.id}
+          data-edge-bezier-handle={index}
+          aria-label={`Control Bézier ${index + 1}; arrastra para moldear o doble clic para restablecer`}
+          title="Arrastrar para moldear · doble clic para restablecer"
+          onDoubleClick={(event) => onDoubleClick?.(event, { kind: 'edge-bezier-handle', edgeId: edge.id, handleIndex: index })}
+        />
+      ))}
+      {points.map((point) => (
+        <circle
+          key={`${point.kind}-${point.index}`}
+          className="df-edge-handles__waypoint"
+          cx={point.x}
+          cy={point.y}
+          r="3"
+          data-edge-id={edge.id}
+          {...(point.kind === 'route'
+            ? { 'data-edge-route-vertex': point.index }
+            : { 'data-edge-waypoint': point.index })}
+          aria-label={`Punto de quiebre ${point.index + 1}; arrastra para mover o haz doble clic para eliminar`}
+          title="Arrastrar para mover · doble clic para eliminar"
+          onDoubleClick={(event) => onDoubleClick?.(event, point.kind === 'route'
+            ? { kind: 'edge-route-vertex', edgeId: edge.id, vertexIndex: point.index }
+            : { kind: 'edge-waypoint', edgeId: edge.id, waypointIndex: point.index })}
+        />
+      ))}
     </g>
   )
 }

@@ -118,7 +118,7 @@ export default function FlowPanel({ onOpenFrame }) {
                     <li><b>Acción sin campos</b> → botón de comando (Guardar, Aprobar…).</li>
                     <li><b>Decisión</b> → selector del resultado y una pestaña por rama con su contenido.</li>
                     <li><b>Alerta</b> → aviso en ese punto del flujo.</li>
-                    <li><b>Orquestador</b> → panel de proceso automático con sus herramientas.</li>
+                    <li><b>Agente de IA</b> → panel de proceso con los modelos y herramientas conectados.</li>
                     <li><b>Otra Pantalla</b> → botón de navegación; la otra recibe "Volver a…".</li>
                     <li><b>Disparador → Pantalla</b> → "Se abre con…".</li>
                   </ul>

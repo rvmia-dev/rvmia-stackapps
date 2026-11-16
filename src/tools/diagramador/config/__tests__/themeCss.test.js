@@ -9,10 +9,10 @@ describe('themeCss', () => {
 
   it('aplana los tokens en variables --df-* en kebab-case', () => {
     const vars = themeToVariables(theme)
-    expect(vars['--df-color-canvas']).toBe('#f4f7fb')
+    expect(vars['--df-color-canvas']).toBe('#f4f7f9')
     expect(vars['--df-color-node-border']).toBe('#cbd5e1')
-    expect(vars['--df-accent-trigger']).toBe('#d97706')
-    expect(vars['--df-radius-node']).toBe('14px')
+    expect(vars['--df-accent-trigger']).toBe('#c68a2b')
+    expect(vars['--df-radius-node']).toBe('12px')
   })
 
   it('genera un bloque CSS :root', () => {
@@ -24,7 +24,7 @@ describe('themeCss', () => {
   it('aplica las variables sobre un elemento', () => {
     const el = document.createElement('div')
     expect(applyTheme(el, theme)).toBe(true)
-    expect(el.style.getPropertyValue('--df-accent-logic')).toBe('#0f766e')
+    expect(el.style.getPropertyValue('--df-accent-logic')).toBe('#67955a')
   })
 
   it('reporta con console.error un tema inválido sin lanzar', () => {
@@ -39,3 +39,5 @@ describe('themeCss', () => {
     expect(spy).toHaveBeenCalled()
   })
 })
+
+

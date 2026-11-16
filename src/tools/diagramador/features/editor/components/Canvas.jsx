@@ -1,7 +1,6 @@
 // A03/A04: lienzo SVG del editor. Vista: recibe el viewport y los handlers del controlador.
 import { forwardRef } from 'react'
 import { GRID } from '@diagramador/config/constants.js'
-import { theme } from '@diagramador/config/theme.js'
 import { bezierPath } from '@diagramador/core/model/geometry.js'
 import DiagramScene from '@diagramador/views/scene/DiagramScene.jsx'
 import AlignmentGuides from './AlignmentGuides.jsx'
@@ -19,7 +18,7 @@ const Canvas = forwardRef(function Canvas(
     <div
       ref={containerRef}
       className={styles.canvas}
-      onContextMenu={(event) => event.preventDefault()}
+      onContextMenu={(event) => { handlers.onContextMenu?.(event); event.preventDefault() }}
       onDragOver={(e) => {
         if (e.dataTransfer?.types?.includes('application/x-df-shape')) e.preventDefault()
       }}
@@ -28,12 +27,12 @@ const Canvas = forwardRef(function Canvas(
       <svg className={`${styles.svg} ${styles[`tool${tool[0].toUpperCase()}${tool.slice(1)}`] || ''}`} role="application" aria-label="Lienzo del diagrama" {...handlers}>
         <defs>
           <pattern id="df-grid" width={step} height={step} x={x % step} y={y % step} patternUnits="userSpaceOnUse">
-            <circle cx={step / 2} cy={step / 2} r={Math.max(0.6, GRID.dotRadius * zoom)} fill={theme.color.gridDot} />
+            <circle cx={step / 2} cy={step / 2} r={Math.max(0.8, GRID.dotRadius * zoom)} fill="var(--df-color-grid-dot)" />
           </pattern>
         </defs>
           {showGrid && <rect width="100%" height="100%" fill="url(#df-grid)" />}
         <g transform={`translate(${x} ${y}) scale(${zoom})`}>
-          <DiagramScene diagram={diagram} selection={selection} onTextChange={onTextChange} onTextFocus={onTextFocus} />
+          <DiagramScene diagram={diagram} selection={selection} onTextChange={onTextChange} onTextFocus={onTextFocus} onEdgeDoubleClick={handlers.onDoubleClick} />
           {drawingDraft && <path d={drawingDraft.points.map((point, index) => `${index ? 'L' : 'M'} ${point.x} ${point.y}`).join(' ')} fill="none" stroke={drawingDraft.color} strokeWidth={drawingDraft.width} strokeLinecap="round" strokeLinejoin="round" opacity=".82" pointerEvents="none" />}
           {draft && (
             <path

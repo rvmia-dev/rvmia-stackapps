@@ -15,7 +15,7 @@ import { downloadText, readFileText, slug } from "../../services/files.js";
 import { deleteNamed, listSaved, saveNamed } from "../../services/storage.js";
 import { normalizeProject } from "../../model/project.js";
 import { syncFlow } from "../../model/flowToViews.js";
-import { STACK_INTERCHANGE_FORMAT } from "../../services/viewDiagramAdapter.js";
+import { isStackInterchange } from "../../services/viewDiagramAdapter.js";
 import { pickProjectFile } from "../../services/projectFile.js";
 
 export default function Toolbar({ compact, onOpenPalette, onOpenInspector, focusMode, onToggleFocus, onExport }) {
@@ -102,7 +102,7 @@ export default function Toolbar({ compact, onOpenPalette, onOpenInspector, focus
           const parsed = JSON.parse(payload.textContent || "null");
           interchange = parsed?.diagram ? parsed : { diagram: parsed };
         }
-        if ((interchange?.format && interchange.format !== STACK_INTERCHANGE_FORMAT) || !interchange?.diagram) throw projectError;
+        if ((interchange?.format && !isStackInterchange(interchange)) || !interchange?.diagram) throw projectError;
         project = syncFlow(state.project, interchange.diagram);
         if (project === state.project) throw new Error("El archivo no contiene pantallas importables.");
       }

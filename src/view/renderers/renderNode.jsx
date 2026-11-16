@@ -5,7 +5,7 @@ import {
   Row, Col, Card, Tabs, Space, Divider, Form, Input, InputNumber, Select, DatePicker, Checkbox, Switch, Radio,
   Table, Descriptions, Statistic, Tag, Alert, Typography, Button, Empty,
 } from "antd";
-import * as Icons from "@ant-design/icons";
+import { COMPONENT_ICONS } from "../components/iconRegistry.js";
 import { paddingOf, parseList, parsePairs } from "../../model/catalog.js";
 
 const asNumber = (v, d) => (v === "" || v == null || Number.isNaN(Number(v)) ? d : Number(v));
@@ -182,7 +182,7 @@ export function renderNode(node, ctx) {
         </Typography.Paragraph>);
 
     case "Button": {
-      const Icon = p.icon && Icons[p.icon];
+      const Icon = p.icon && COMPONENT_ICONS[p.icon];
       return wrap(node,
         <Button key={node.id} type={p.type || "default"} danger={!!p.danger} block={!!p.block} icon={Icon ? <Icon /> : undefined}>{p.text}</Button>);
     }
@@ -201,3 +201,4 @@ function renderTabPaneChildren(pane, ctx) {
 export function renderTree(tree, ctx) {
   return renderNode(tree, ctx);
 }
+

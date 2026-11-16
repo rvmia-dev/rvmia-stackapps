@@ -83,6 +83,12 @@ export function sanitizeDiagram(raw) {
       ...(Array.isArray(e.data?.curveOffsets) && e.data.curveOffsets.length === 2 && e.data.curveOffsets.every((point) => Number.isFinite(Number(point?.x)) && Number.isFinite(Number(point?.y)))
         ? { curveOffsets: e.data.curveOffsets.map((point) => ({ x: Math.max(-5000, Math.min(5000, Number(point.x))), y: Math.max(-5000, Math.min(5000, Number(point.y))) })) }
         : {}),
+      ...(Array.isArray(e.data?.waypoints) && e.data.waypoints.length <= 24 && e.data.waypoints.every((point) => Number.isFinite(Number(point?.x)) && Number.isFinite(Number(point?.y)))
+        ? { waypoints: e.data.waypoints.map((point) => ({ x: Math.max(-5000, Math.min(5000, Number(point.x))), y: Math.max(-5000, Math.min(5000, Number(point.y))) })) }
+        : {}),
+      ...(Array.isArray(e.data?.routeVertices) && e.data.routeVertices.length <= 48 && e.data.routeVertices.every((point) => Number.isFinite(Number(point?.x)) && Number.isFinite(Number(point?.y)))
+        ? { routeVertices: e.data.routeVertices.map((point) => ({ x: Math.max(-5000, Math.min(5000, Number(point.x))), y: Math.max(-5000, Math.min(5000, Number(point.y))) })) }
+        : {}),
     },
   }))
   const drawings = (Array.isArray(raw.drawings) ? raw.drawings : []).filter((drawing) =>
